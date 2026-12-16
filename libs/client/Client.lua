@@ -1,3 +1,9 @@
+--[=[
+@c Client x Emitter
+@op options table
+@d The bot. It connects to Discord, keeps the cache up to date and emits the [events](Events.md). Options: `tokenPrefix` (default `'Bot '`), `logLevel` (default `enums.logLevel.info`), `gatewayIntents` (default: every intent that is not privileged), `shardCount` (default: what Discord recommends) and `messageCacheSize` (default `1000`).
+]=]
+
 local json = require('json')
 local class = require('../class')
 local enums = require('../enums')
@@ -90,6 +96,11 @@ function Client:__init(options)
 	self._nonce = 0
 end
 
+--[=[
+@m run
+@p token string The bot token from the Developer Portal.
+@d Logs in and connects every shard. Returns at once; the `ready` event tells when every guild is loaded.
+]=]
 function Client:run(token)
 
 	token = checkStringStrict(token)
@@ -127,6 +138,10 @@ function Client:run(token)
 
 end
 
+--[=[
+@m stop
+@d Disconnects every shard.
+]=]
 function Client:stop()
 	for _, shard in pairs(self._shards) do
 		shard:disconnect()
@@ -140,6 +155,13 @@ function Client:_waitIdentify(id)
 	return sleepUntil(t)
 end
 
+--[=[
+@e dispatch
+@p name string The event name, like `MESSAGE_CREATE`.
+@p data table
+@p shardId integer
+@d Emitted for every gateway event before it is handled, with Discord's raw data. Useful for events Discordia does not know yet.
+]=]
 function Client:_dispatch(t, d, shard)
 	self:emit('dispatch', t, d, shard._id)
 	local handler = events[t]
@@ -231,20 +253,35 @@ function Client:_appId()
 	return application.id
 end
 
+--[=[@p api API The REST client, with a method for every Discord endpoint. See the [API](API.md) page.]=]
 function get:api()
 	return self._api
 end
 
+--[=[@p user User? The bot's user. Set when the first shard is ready.]=]
 function get:user()
 	return self._user
 end
 
+--[=[
+@m getGuild
+@t http
+@p id string
+@r Guild
+@d Returns a guild from the cache, or requests it when it is not cached.
+]=]
 function Client:getGuild(id)
 	local guild = self._guilds[id]
 	if guild then return guild end
 	return self:_object(Guild, nil, self._api:getGuild(id))
 end
 
+--[=[
+@m getGuilds
+@t mem
+@r Iterable<Guild>
+@d Returns every cached guild.
+]=]
 function Client:getGuilds()
 	local arr = {}
 	for _, guild in pairs(self._guilds) do
@@ -253,24 +290,54 @@ function Client:getGuilds()
 	return Iterable(arr, 'id')
 end
 
+--[=[
+@m getChannel
+@t http
+@p id string
+@r Channel
+@d Returns a channel or thread from the cache, or requests it when it is not cached.
+]=]
 function Client:getChannel(id)
 	local group = self._channelGroups[id]
 	if group then return self._channels[group][id] end
 	return self:_object(Channel, nil, self._api:getChannel(id))
 end
 
+--[=[
+@m getUser
+@t http
+@p id string
+@r User
+@d Returns a user from the cache, or requests it when it is not cached.
+]=]
 function Client:getUser(id)
 	local user = self._users[id]
 	if user then return user end
 	return self:_object(User, nil, self._api:getUser(id))
 end
 
+--[=[
+@m getMessage
+@t http
+@p channelId string
+@p id string
+@r Message
+@d Returns a message from the message cache, or requests it when it is not cached.
+]=]
 function Client:getMessage(channelId, id)
 	local message = self._messages[id]
 	if message and message.channelId == channelId then return message end
 	return self:_message(self._api:getMessage(channelId, id))
 end
 
+--[=[
+@m getMember
+@t http
+@p guildId string
+@p userId string
+@r Member
+@d Returns a guild member from the cache, or requests it when it is not cached.
+]=]
 function Client:getMember(guildId, userId)
 	local members = self._members[guildId]
 	local member = members and members[userId]
@@ -288,11 +355,23 @@ function Client:_updatePresence()
 	end
 end
 
+--[=[
+@m setStatus
+@t ws
+@p status string `online`, `idle`, `dnd` or `invisible`.
+@d Sets the bot's status on every shard. It is kept across reconnects.
+]=]
 function Client:setStatus(status)
 	self._status = enums.status(status)
 	return self:_updatePresence()
 end
 
+--[=[
+@m setActivity
+@t ws
+@op activity string|table
+@d Sets the bot's activity on every shard. A string becomes a "Playing" activity, a table takes Discord's activity fields (`name`, `type`, `state`, `url`). Call it without an argument to remove the activity.
+]=]
 function Client:setActivity(activity)
 	if type(activity) == 'string' then
 		activity = {name = activity, type = enums.activityType.playing}
@@ -301,6 +380,14 @@ function Client:setActivity(activity)
 	return self:_updatePresence()
 end
 
+--[=[
+@m setCommands
+@t http
+@p commands table
+@op guildId string Register the commands in this guild only.
+@r table
+@d Replaces the bot's slash and context menu commands, globally or in one guild. `commands` is a list of Discord application command objects. Returns the registered commands.
+]=]
 function Client:setCommands(commands, guildId)
 	local api = self._api
 	local id, err = self:_appId()
@@ -329,14 +416,37 @@ function Client:_joinVoice(guildId, channelId)
 	return voice:_join(channelId)
 end
 
+--[=[
+@m editProfile
+@t http
+@p payload table
+@r User
+@d Changes the bot's user: `username`, `avatar` or `banner` (images as data URIs).
+]=]
 function Client:editProfile(payload)
 	return self:_object(User, nil, self._api:updateMyUser(payload))
 end
 
+--[=[
+@m getInvite
+@t http
+@p code string
+@op query table Discord's query parameters, like `with_counts = true`.
+@r Invite
+@d Requests an invite by its code.
+]=]
 function Client:getInvite(code, query)
 	return self:_object(Invite, nil, self._api:inviteResolve(code, query))
 end
 
+--[=[
+@m getWebhook
+@t http
+@p id string
+@op token string
+@r Webhook
+@d Requests a webhook. With its token, the bot does not need the Manage Webhooks permission.
+]=]
 function Client:getWebhook(id, token)
 	if token then
 		return self:_object(Webhook, nil, self._api:getWebhookByToken(id, token))
@@ -344,10 +454,24 @@ function Client:getWebhook(id, token)
 	return self:_object(Webhook, nil, self._api:getWebhook(id))
 end
 
+--[=[
+@m getSticker
+@t http
+@p id string
+@r Sticker
+@d Requests a sticker, including the standard stickers of Discord's packs.
+]=]
 function Client:getSticker(id)
 	return self:_object(Sticker, nil, self._api:getSticker(id))
 end
 
+--[=[
+@m getEntitlements
+@t http
+@op query table Discord's filters, like `user_id` or `guild_id`.
+@r Iterable<Entitlement>
+@d Requests the entitlements of the bot's application.
+]=]
 function Client:getEntitlements(query)
 	local id, err = self:_appId()
 	if not id then
@@ -356,6 +480,12 @@ function Client:getEntitlements(query)
 	return self:_list(Entitlement, nil, self._api:getEntitlements(id, query))
 end
 
+--[=[
+@m getApplicationEmojis
+@t http
+@r Iterable<Emoji>
+@d Requests the emojis owned by the bot's application.
+]=]
 function Client:getApplicationEmojis()
 	local id, err = self:_appId()
 	if not id then
@@ -366,6 +496,13 @@ function Client:getApplicationEmojis()
 	return self:_list(Emoji, nil, data and data.items, err)
 end
 
+--[=[
+@m createApplicationEmoji
+@t http
+@p payload table
+@r Emoji
+@d Uploads an emoji to the bot's application. `payload` takes `name` and `image` (a data URI).
+]=]
 function Client:createApplicationEmoji(payload)
 	local id, err = self:_appId()
 	if not id then
@@ -417,6 +554,12 @@ function Client:_finishRequest(nonce, ...)
 	return helpers.assertResume(request.thread, ...)
 end
 
+--[=[
+@m requestSoundboardSounds
+@t ws
+@p guildIds string[]
+@d Asks Discord for the soundboard sounds of these guilds. They arrive in `soundboardSounds` events.
+]=]
 function Client:requestSoundboardSounds(guildIds)
 	local sent = {}
 	for _, id in ipairs(guildIds) do
@@ -431,10 +574,24 @@ function Client:requestSoundboardSounds(guildIds)
 	end
 end
 
+--[=[
+@m getVoiceConnection
+@t mem
+@p guildId string
+@r VoiceConnection?
+@d Returns the voice connection in a guild, if there is one.
+]=]
 function Client:getVoiceConnection(guildId)
 	return self._voice[guildId]
 end
 
+--[=[
+@m log
+@p level string|integer A name or value of `enums.logLevel`.
+@p message string
+@op ... any
+@d Writes a message to the client's logger if `level` is at or below the `logLevel` option. Extra arguments are formatted into `message` with `string.format`.
+]=]
 function Client:log(...)
 	return self._logger:log(...)
 end

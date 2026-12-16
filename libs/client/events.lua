@@ -185,12 +185,21 @@ local function cacheMessage(client, message)
 	return message
 end
 
+--[=[
+@e messageDelete
+@p message Message
+@d Emitted for each deleted message, also for bulk deletes. Uncached messages only have `id`, `channelId` and `guildId`.
+]=]
 local function deleteMessage(client, data)
 	local message = client._messages[data.id]
 	client._messages[data.id] = nil
 	return client:emit('messageDelete', message or Message(data, client))
 end
 
+--[=[
+@e ready
+@d Emitted once, when every shard is connected and every guild is loaded or timed out.
+]=]
 local function checkReady(client, shard)
 	if next(shard._pending) then return end
 	shard._loaded = true
@@ -222,11 +231,26 @@ function events.READY(d, client, shard)
 	return checkReady(client, shard)
 end
 
+--[=[
+@e userUpdate
+@p user User
+@d Emitted when the bot's user changes.
+]=]
 function events.USER_UPDATE(d, client)
 	client._user = client:_newUser(d)
 	return client:emit('userUpdate', client._user)
 end
 
+--[=[
+@e guildAvailable
+@p guild Guild
+@d Emitted when a guild is loaded after connecting, or is back after an outage.
+]=]
+--[=[
+@e guildCreate
+@p guild Guild
+@d Emitted when the bot joins a guild.
+]=]
 function events.GUILD_CREATE(d, client, shard)
 	local guild = newGuild(client, d)
 	local pending = shard._pending
@@ -238,10 +262,25 @@ function events.GUILD_CREATE(d, client, shard)
 	return client:emit('guildCreate', guild)
 end
 
+--[=[
+@e guildUpdate
+@p guild Guild
+@d Emitted when a guild changes.
+]=]
 function events.GUILD_UPDATE(d, client)
 	return client:emit('guildUpdate', newGuild(client, d))
 end
 
+--[=[
+@e guildUnavailable
+@p guild Guild
+@d Emitted when a guild becomes unavailable because of an outage.
+]=]
+--[=[
+@e guildDelete
+@p guild Guild
+@d Emitted when the bot leaves or is removed from a guild. Its channels, roles and members are removed from the cache.
+]=]
 function events.GUILD_DELETE(d, client)
 	if d.unavailable then
 		return client:emit('guildUnavailable', client._guilds[d.id] or Guild(d, client))
@@ -249,75 +288,155 @@ function events.GUILD_DELETE(d, client)
 	return client:emit('guildDelete', deleteGuild(client, d))
 end
 
+--[=[
+@e channelCreate
+@p channel Channel
+@d Emitted when a channel is created.
+]=]
 function events.CHANNEL_CREATE(d, client)
 	return client:emit('channelCreate', newChannel(client, d))
 end
 
+--[=[
+@e channelUpdate
+@p channel Channel
+@d Emitted when a channel changes.
+]=]
 function events.CHANNEL_UPDATE(d, client)
 	return client:emit('channelUpdate', newChannel(client, d))
 end
 
+--[=[
+@e channelDelete
+@p channel Channel
+@d Emitted when a channel is deleted.
+]=]
 function events.CHANNEL_DELETE(d, client)
 	return client:emit('channelDelete', deleteChannel(client, d))
 end
 
+--[=[
+@e threadCreate
+@p thread Channel
+@d Emitted when a thread is created, or the bot is added to a private thread.
+]=]
 function events.THREAD_CREATE(d, client)
 	return client:emit('threadCreate', newChannel(client, d))
 end
 
+--[=[
+@e threadUpdate
+@p thread Channel
+@d Emitted when a thread changes.
+]=]
 function events.THREAD_UPDATE(d, client)
 	return client:emit('threadUpdate', newChannel(client, d))
 end
 
+--[=[
+@e threadDelete
+@p thread Channel
+@d Emitted when a thread is deleted.
+]=]
 function events.THREAD_DELETE(d, client)
 	return client:emit('threadDelete', deleteChannel(client, d))
 end
 
+--[=[
+@e roleCreate
+@p role Role
+@d Emitted when a role is created.
+]=]
 function events.GUILD_ROLE_CREATE(d, client)
 	d.role.guild_id = d.guild_id
 	return client:emit('roleCreate', newRole(client, d.role))
 end
 
+--[=[
+@e roleUpdate
+@p role Role
+@d Emitted when a role changes.
+]=]
 function events.GUILD_ROLE_UPDATE(d, client)
 	d.role.guild_id = d.guild_id
 	return client:emit('roleUpdate', newRole(client, d.role))
 end
 
+--[=[
+@e roleDelete
+@p role Role
+@d Emitted when a role is deleted.
+]=]
 function events.GUILD_ROLE_DELETE(d, client)
 	local role = uncache(client._roles, d.guild_id, d.role_id) or Role({id = d.role_id, guild_id = d.guild_id}, client)
 	return client:emit('roleDelete', role)
 end
 
+--[=[
+@e memberJoin
+@p member Member
+@d Emitted when a user joins a guild. Needs the `guildMembers` intent.
+]=]
 function events.GUILD_MEMBER_ADD(d, client)
 	countMember(client, d.guild_id, 1)
 	return client:emit('memberJoin', newMember(client, d))
 end
 
+--[=[
+@e memberUpdate
+@p member Member
+@d Emitted when a member changes. Needs the `guildMembers` intent.
+]=]
 function events.GUILD_MEMBER_UPDATE(d, client)
 	local members = client._members[d.guild_id]
 	return client:emit('memberUpdate', newMember(client, merge(members and members[d.user.id], d)))
 end
 
+--[=[
+@e memberLeave
+@p member Member
+@d Emitted when a member leaves or is removed. Needs the `guildMembers` intent.
+]=]
 function events.GUILD_MEMBER_REMOVE(d, client)
 	countMember(client, d.guild_id, -1)
 	local member = uncache(client._members, d.guild_id, d.user.id) or Member(d, client)
 	return client:emit('memberLeave', member)
 end
 
+--[=[
+@e emojisUpdate
+@p guild Guild
+@d Emitted when a guild's emojis change.
+]=]
 function events.GUILD_EMOJIS_UPDATE(d, client)
 	if not client._guilds[d.guild_id] then return end
 	return client:emit('emojisUpdate', newGuild(client, {id = d.guild_id, emojis = d.emojis}))
 end
 
+--[=[
+@e stickersUpdate
+@p guild Guild
+@d Emitted when a guild's stickers change.
+]=]
 function events.GUILD_STICKERS_UPDATE(d, client)
 	if not client._guilds[d.guild_id] then return end
 	return client:emit('stickersUpdate', newGuild(client, {id = d.guild_id, stickers = d.stickers}))
 end
 
+--[=[
+@e messageCreate
+@p message Message
+@d Emitted when a message is sent.
+]=]
 function events.MESSAGE_CREATE(d, client)
 	return client:emit('messageCreate', cacheMessage(client, Message(d, client)))
 end
 
+--[=[
+@e messageUpdate
+@p message Message
+@d Emitted when a message changes.
+]=]
 function events.MESSAGE_UPDATE(d, client)
 	local old = client._messages[d.id]
 	local message = Message(merge(old, d), client)
@@ -337,22 +456,58 @@ function events.MESSAGE_DELETE_BULK(d, client)
 	end
 end
 
+--[=[
+@e reactionAdd
+@p reaction Reaction
+@d Emitted when someone reacts to a message.
+]=]
 function events.MESSAGE_REACTION_ADD(d, client)
 	return client:emit('reactionAdd', Reaction(d, client))
 end
 
+--[=[
+@e reactionRemove
+@p reaction Reaction
+@d Emitted when someone removes a reaction.
+]=]
 function events.MESSAGE_REACTION_REMOVE(d, client)
 	return client:emit('reactionRemove', Reaction(d, client))
 end
 
+--[=[
+@e reactionRemoveAll
+@p reaction Reaction
+@d Emitted when every reaction of a message is removed. The reaction has no emoji or user.
+]=]
 function events.MESSAGE_REACTION_REMOVE_ALL(d, client)
 	return client:emit('reactionRemoveAll', Reaction(d, client))
 end
 
+--[=[
+@e reactionRemoveEmoji
+@p reaction Reaction
+@d Emitted when every reaction of one emoji is removed. The reaction has no user.
+]=]
 function events.MESSAGE_REACTION_REMOVE_EMOJI(d, client)
 	return client:emit('reactionRemoveEmoji', Reaction(d, client))
 end
 
+--[=[
+@e voiceStateUpdate
+@p state VoiceState
+@p old VoiceState? The previous state, if the user was in a voice channel.
+@d Emitted when someone joins, leaves or moves between voice channels, or mutes, deafens or streams.
+]=]
+--[=[
+@e voiceChannelLeave
+@p state VoiceState The state in the channel that was left.
+@d Emitted when someone leaves or moves out of a voice channel.
+]=]
+--[=[
+@e voiceChannelJoin
+@p state VoiceState
+@d Emitted when someone joins or moves into a voice channel.
+]=]
 function events.VOICE_STATE_UPDATE(d, client)
 	if not d.guild_id then return end
 	local states = client._voiceStates[d.guild_id]
@@ -381,16 +536,35 @@ function events.VOICE_SERVER_UPDATE(d, client)
 	end
 end
 
+--[=[
+@e presenceUpdate
+@p presence Presence
+@p old Presence? The previous presence, if the member was not offline.
+@d Emitted when a member's status or activities change. Needs the `guildPresences` intent.
+]=]
 function events.PRESENCE_UPDATE(d, client)
 	local presences = client._presences[d.guild_id]
 	local old = presences and presences[d.user.id]
 	return client:emit('presenceUpdate', newPresence(client, d), old)
 end
 
+--[=[
+@e typingStart
+@p userId string
+@p channelId string
+@p timestamp integer Unix time in seconds.
+@p guildId string? The ID of the guild.
+@d Emitted when someone starts typing.
+]=]
 function events.TYPING_START(d, client)
 	return client:emit('typingStart', d.user_id, d.channel_id, d.timestamp, d.guild_id)
 end
 
+--[=[
+@e pinsUpdate
+@p channel Channel
+@d Emitted when a message is pinned or unpinned.
+]=]
 function events.CHANNEL_PINS_UPDATE(d, client)
 	local group = client._channelGroups[d.channel_id]
 	local old = group and client._channels[group][d.channel_id]
@@ -398,6 +572,12 @@ function events.CHANNEL_PINS_UPDATE(d, client)
 	return client:emit('pinsUpdate', old and newChannel(client, merge(old, data)) or Channel(data, client))
 end
 
+--[=[
+@e threadListSync
+@p guildId string
+@p threads Iterable<Channel>
+@d Emitted when the bot gains access to a channel and gets its active threads.
+]=]
 function events.THREAD_LIST_SYNC(d, client)
 	local threads = {}
 	for _, v in ipairs(d.threads) do
@@ -407,10 +587,22 @@ function events.THREAD_LIST_SYNC(d, client)
 	return client:emit('threadListSync', d.guild_id, Iterable(threads, 'id'))
 end
 
+--[=[
+@e threadMemberUpdate
+@p member ThreadMember
+@d Emitted when the bot's own thread membership changes.
+]=]
 function events.THREAD_MEMBER_UPDATE(d, client)
 	return client:emit('threadMemberUpdate', ThreadMember(d, client))
 end
 
+--[=[
+@e threadMembersUpdate
+@p thread Channel
+@p added Iterable<ThreadMember>
+@p removedIds string[]
+@d Emitted when users join or leave a thread. Needs the `guildMembers` intent for other users.
+]=]
 function events.THREAD_MEMBERS_UPDATE(d, client)
 	local group = client._channelGroups[d.id]
 	local old = group and client._channels[group][d.id]
@@ -424,30 +616,65 @@ function events.THREAD_MEMBERS_UPDATE(d, client)
 	return client:emit('threadMembersUpdate', thread, Iterable(added, 'id'), d.removed_member_ids or {})
 end
 
+--[=[
+@e userBan
+@p ban Ban
+@d Emitted when a user is banned.
+]=]
 function events.GUILD_BAN_ADD(d, client)
 	return client:emit('userBan', Ban(d, client))
 end
 
+--[=[
+@e userUnban
+@p ban Ban
+@d Emitted when a ban is removed.
+]=]
 function events.GUILD_BAN_REMOVE(d, client)
 	return client:emit('userUnban', Ban(d, client))
 end
 
+--[=[
+@e auditLogEntryCreate
+@p entry AuditLogEntry
+@d Emitted when a new audit log entry is added. Needs the View Audit Log permission.
+]=]
 function events.GUILD_AUDIT_LOG_ENTRY_CREATE(d, client)
 	return client:emit('auditLogEntryCreate', AuditLogEntry(d, client))
 end
 
+--[=[
+@e integrationsUpdate
+@p guildId string
+@d Emitted when a guild's integrations change.
+]=]
 function events.GUILD_INTEGRATIONS_UPDATE(d, client)
 	return client:emit('integrationsUpdate', d.guild_id)
 end
 
+--[=[
+@e integrationCreate
+@p integration Integration
+@d Emitted when an integration is added.
+]=]
 function events.INTEGRATION_CREATE(d, client)
 	return client:emit('integrationCreate', Integration(d, client))
 end
 
+--[=[
+@e integrationUpdate
+@p integration Integration
+@d Emitted when an integration changes.
+]=]
 function events.INTEGRATION_UPDATE(d, client)
 	return client:emit('integrationUpdate', Integration(d, client))
 end
 
+--[=[
+@e integrationDelete
+@p integration Integration
+@d Emitted when an integration is removed. Only `id`, `guildId` and `applicationId` are set.
+]=]
 function events.INTEGRATION_DELETE(d, client)
 	return client:emit('integrationDelete', Integration(d, client))
 end
@@ -472,6 +699,13 @@ function events.GUILD_MEMBERS_CHUNK(d, client)
 	return client:_extendRequest(d.nonce)
 end
 
+--[=[
+@e rateLimited
+@p opcode integer
+@p retryAfter number Seconds to wait.
+@p meta table
+@d Emitted when a gateway request, like `requestMembers`, was rate limited.
+]=]
 function events.RATE_LIMITED(d, client)
 	local meta = d.meta or {}
 	if meta.nonce then
@@ -480,22 +714,51 @@ function events.RATE_LIMITED(d, client)
 	return client:emit('rateLimited', d.opcode, d.retry_after, meta)
 end
 
+--[=[
+@e scheduledEventCreate
+@p event ScheduledEvent
+@d Emitted when a scheduled event is created.
+]=]
 function events.GUILD_SCHEDULED_EVENT_CREATE(d, client)
 	return client:emit('scheduledEventCreate', newScheduledEvent(client, d))
 end
 
+--[=[
+@e scheduledEventUpdate
+@p event ScheduledEvent
+@d Emitted when a scheduled event changes, also when it starts or ends.
+]=]
 function events.GUILD_SCHEDULED_EVENT_UPDATE(d, client)
 	return client:emit('scheduledEventUpdate', newScheduledEvent(client, d))
 end
 
+--[=[
+@e scheduledEventDelete
+@p event ScheduledEvent
+@d Emitted when a scheduled event is deleted.
+]=]
 function events.GUILD_SCHEDULED_EVENT_DELETE(d, client)
 	return client:emit('scheduledEventDelete', uncache(client._scheduledEvents, d.guild_id, d.id) or ScheduledEvent(d, client))
 end
 
+--[=[
+@e scheduledEventUserAdd
+@p eventId string
+@p userId string
+@p guildId string
+@d Emitted when a user is interested in a scheduled event.
+]=]
 function events.GUILD_SCHEDULED_EVENT_USER_ADD(d, client)
 	return client:emit('scheduledEventUserAdd', d.guild_scheduled_event_id, d.user_id, d.guild_id)
 end
 
+--[=[
+@e scheduledEventUserRemove
+@p eventId string
+@p userId string
+@p guildId string
+@d Emitted when a user is no longer interested in a scheduled event.
+]=]
 function events.GUILD_SCHEDULED_EVENT_USER_REMOVE(d, client)
 	return client:emit('scheduledEventUserRemove', d.guild_scheduled_event_id, d.user_id, d.guild_id)
 end
@@ -510,118 +773,281 @@ local function newSounds(client, d)
 	return Iterable(sounds, 'id')
 end
 
+--[=[
+@e soundboardSoundCreate
+@p sound SoundboardSound
+@d Emitted when a soundboard sound is added.
+]=]
 function events.GUILD_SOUNDBOARD_SOUND_CREATE(d, client)
 	return client:emit('soundboardSoundCreate', newSound(client, d))
 end
 
+--[=[
+@e soundboardSoundUpdate
+@p sound SoundboardSound
+@d Emitted when a soundboard sound changes.
+]=]
 function events.GUILD_SOUNDBOARD_SOUND_UPDATE(d, client)
 	return client:emit('soundboardSoundUpdate', newSound(client, d))
 end
 
+--[=[
+@e soundboardSoundDelete
+@p sound SoundboardSound
+@d Emitted when a soundboard sound is deleted.
+]=]
 function events.GUILD_SOUNDBOARD_SOUND_DELETE(d, client)
 	return client:emit('soundboardSoundDelete', uncache(client._soundboardSounds, d.guild_id, d.sound_id) or SoundboardSound(d, client))
 end
 
+--[=[
+@e soundboardSoundsUpdate
+@p guildId string
+@p sounds Iterable<SoundboardSound>
+@d Emitted when several soundboard sounds of a guild change at once.
+]=]
 function events.GUILD_SOUNDBOARD_SOUNDS_UPDATE(d, client)
 	return client:emit('soundboardSoundsUpdate', d.guild_id, newSounds(client, d))
 end
 
+--[=[
+@e soundboardSounds
+@p guildId string
+@p sounds Iterable<SoundboardSound>
+@d Emitted with a guild's soundboard sounds, after `client:requestSoundboardSounds`.
+]=]
 function events.SOUNDBOARD_SOUNDS(d, client)
 	return client:emit('soundboardSounds', d.guild_id, newSounds(client, d))
 end
 
+--[=[
+@e stageInstanceCreate
+@p stage StageInstance
+@d Emitted when a stage goes live.
+]=]
 function events.STAGE_INSTANCE_CREATE(d, client)
 	return client:emit('stageInstanceCreate', newStageInstance(client, d))
 end
 
+--[=[
+@e stageInstanceUpdate
+@p stage StageInstance
+@d Emitted when a stage changes.
+]=]
 function events.STAGE_INSTANCE_UPDATE(d, client)
 	return client:emit('stageInstanceUpdate', newStageInstance(client, d))
 end
 
+--[=[
+@e stageInstanceDelete
+@p stage StageInstance
+@d Emitted when a stage ends.
+]=]
 function events.STAGE_INSTANCE_DELETE(d, client)
 	return client:emit('stageInstanceDelete', uncache(client._stageInstances, d.guild_id, d.id) or StageInstance(d, client))
 end
 
+--[=[
+@e inviteCreate
+@p invite Invite
+@d Emitted when an invite is created.
+]=]
 function events.INVITE_CREATE(d, client)
 	return client:emit('inviteCreate', Invite(d, client))
 end
 
+--[=[
+@e inviteDelete
+@p invite Invite
+@d Emitted when an invite is deleted. Only `code`, `channelId` and `guildId` are set.
+]=]
 function events.INVITE_DELETE(d, client)
 	return client:emit('inviteDelete', Invite(d, client))
 end
 
+--[=[
+@e webhooksUpdate
+@p channelId string
+@p guildId string
+@d Emitted when a channel's webhooks change.
+]=]
 function events.WEBHOOKS_UPDATE(d, client)
 	return client:emit('webhooksUpdate', d.channel_id, d.guild_id)
 end
 
+--[=[
+@e autoModerationRuleCreate
+@p rule AutoModerationRule
+@d Emitted when an auto moderation rule is created. Needs the `autoModerationConfiguration` intent.
+]=]
 function events.AUTO_MODERATION_RULE_CREATE(d, client)
 	return client:emit('autoModerationRuleCreate', AutoModerationRule(d, client))
 end
 
+--[=[
+@e autoModerationRuleUpdate
+@p rule AutoModerationRule
+@d Emitted when an auto moderation rule changes.
+]=]
 function events.AUTO_MODERATION_RULE_UPDATE(d, client)
 	return client:emit('autoModerationRuleUpdate', AutoModerationRule(d, client))
 end
 
+--[=[
+@e autoModerationRuleDelete
+@p rule AutoModerationRule
+@d Emitted when an auto moderation rule is deleted.
+]=]
 function events.AUTO_MODERATION_RULE_DELETE(d, client)
 	return client:emit('autoModerationRuleDelete', AutoModerationRule(d, client))
 end
 
+--[=[
+@e autoModerationActionExecution
+@p execution AutoModerationExecution
+@d Emitted when an auto moderation rule acts. Needs the `autoModerationExecution` intent.
+]=]
 function events.AUTO_MODERATION_ACTION_EXECUTION(d, client)
 	return client:emit('autoModerationActionExecution', AutoModerationExecution(d, client))
 end
 
+--[=[
+@e entitlementCreate
+@p entitlement Entitlement
+@d Emitted when a user or guild buys or is given an SKU.
+]=]
 function events.ENTITLEMENT_CREATE(d, client)
 	return client:emit('entitlementCreate', Entitlement(d, client))
 end
 
+--[=[
+@e entitlementUpdate
+@p entitlement Entitlement
+@d Emitted when an entitlement changes, like when a subscription renews.
+]=]
 function events.ENTITLEMENT_UPDATE(d, client)
 	return client:emit('entitlementUpdate', Entitlement(d, client))
 end
 
+--[=[
+@e entitlementDelete
+@p entitlement Entitlement
+@d Emitted when an entitlement is removed.
+]=]
 function events.ENTITLEMENT_DELETE(d, client)
 	return client:emit('entitlementDelete', Entitlement(d, client))
 end
 
+--[=[
+@e subscriptionCreate
+@p subscription Subscription
+@d Emitted when a user subscribes.
+]=]
 function events.SUBSCRIPTION_CREATE(d, client)
 	return client:emit('subscriptionCreate', Subscription(d, client))
 end
 
+--[=[
+@e subscriptionUpdate
+@p subscription Subscription
+@d Emitted when a subscription changes.
+]=]
 function events.SUBSCRIPTION_UPDATE(d, client)
 	return client:emit('subscriptionUpdate', Subscription(d, client))
 end
 
+--[=[
+@e subscriptionDelete
+@p subscription Subscription
+@d Emitted when a subscription is deleted.
+]=]
 function events.SUBSCRIPTION_DELETE(d, client)
 	return client:emit('subscriptionDelete', Subscription(d, client))
 end
 
+--[=[
+@e commandPermissionsUpdate
+@p id string The ID of the command, or of the application for all commands.
+@p guildId string
+@p permissions table[]
+@d Emitted when the permissions of one of the bot's commands change in a guild.
+]=]
 function events.APPLICATION_COMMAND_PERMISSIONS_UPDATE(d, client)
 	return client:emit('commandPermissionsUpdate', d.id, d.guild_id, d.permissions)
 end
 
+--[=[
+@e pollVoteAdd
+@p userId string
+@p channelId string
+@p messageId string
+@p answerId integer
+@p guildId string? The ID of the guild.
+@d Emitted when someone votes in a poll. Needs the `guildMessagePolls` or `directMessagePolls` intent.
+]=]
 function events.MESSAGE_POLL_VOTE_ADD(d, client)
 	return client:emit('pollVoteAdd', d.user_id, d.channel_id, d.message_id, d.answer_id, d.guild_id)
 end
 
+--[=[
+@e pollVoteRemove
+@p userId string
+@p channelId string
+@p messageId string
+@p answerId integer
+@p guildId string? The ID of the guild.
+@d Emitted when someone removes their vote.
+]=]
 function events.MESSAGE_POLL_VOTE_REMOVE(d, client)
 	return client:emit('pollVoteRemove', d.user_id, d.channel_id, d.message_id, d.answer_id, d.guild_id)
 end
 
+--[=[
+@e voiceChannelEffect
+@p effect VoiceChannelEffect
+@d Emitted when someone sends an emoji reaction or soundboard sound in a voice channel the bot is in.
+]=]
 function events.VOICE_CHANNEL_EFFECT_SEND(d, client)
 	return client:emit('voiceChannelEffect', VoiceChannelEffect(d, client))
 end
 
+--[=[
+@e voiceChannelStatusUpdate
+@p channelId string
+@p status string?
+@p guildId string
+@d Emitted when the status text of a voice channel changes.
+]=]
 function events.VOICE_CHANNEL_STATUS_UPDATE(d, client)
 	return client:emit('voiceChannelStatusUpdate', d.id, nullable(d.status), d.guild_id)
 end
 
+--[=[
+@e voiceChannelStartTimeUpdate
+@p channelId string
+@p startTime integer? Unix time in seconds, `nil` when the channel is empty.
+@p guildId string
+@d Emitted when a voice channel becomes active or empty.
+]=]
 function events.VOICE_CHANNEL_START_TIME_UPDATE(d, client)
 	return client:emit('voiceChannelStartTimeUpdate', d.id, nullable(d.voice_start_time), d.guild_id)
 end
 
+--[=[
+@e channelInfo
+@p guildId string
+@p channels table[]
+@d Emitted with the status and start time of a guild's voice channels, after `guild:requestChannelInfo`.
+]=]
 function events.CHANNEL_INFO(d, client)
 	return client:emit('channelInfo', d.guild_id, d.channels)
 end
 
+--[=[
+@e interactionCreate
+@p interaction Interaction
+@d Emitted for slash commands, context menu commands, component clicks, autocomplete and modal submits.
+]=]
 function events.INTERACTION_CREATE(d, client)
 	return client:emit('interactionCreate', Interaction(d, client))
 end

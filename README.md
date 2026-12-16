@@ -67,6 +67,20 @@ Voice needs three native libraries next to your bot or on the library path:
 
 `playFFmpeg` also needs [FFmpeg](https://ffmpeg.org) on your `PATH`.
 
+## Documentation
+
+The [documentation](docs/README.md) lists every class, property, method and event, with the [enums](docs/Enums.md) and every [REST endpoint](docs/API.md).
+
+`types/discordia.lua` describes the library for the [Lua Language Server](https://luals.github.io), which the Lua extension of VS Code and other editors use. It gives completion, docs on hover, typed event callbacks and warnings for typos like `message.contnet` or `client:on('messageCreated', ...)`. Add it to the `.luarc.json` of your bot:
+
+```json
+{
+  "runtime.version": "LuaJIT",
+  "workspace.library": ["deps/discordia/types"],
+  "workspace.ignoreDir": ["deps"]
+}
+```
+
 ## Status
 
 - [x] REST client for every endpoint of the Discord API v10, generated from [discord-api-spec](https://github.com/discord/discord-api-spec)
@@ -106,6 +120,7 @@ Voice needs three native libraries next to your bot or on the library path:
   - `channel:join`, `client:getVoiceConnection`, `playFFmpeg`, `playPCM`, `pause`, `resume`, `stop`, `setBitrate`, `setComplexity`, `close`
   - event: `voiceDisconnect`
   - sending audio only, receiving is not supported yet
+- [x] Documentation and Lua Language Server types, generated from the doc blocks in the source
 
 ## Development
 
@@ -128,6 +143,42 @@ luvit tools/generate.lua path/to/openapi.json
 ```
 
 `openapi.json` is [`specs/openapi.json`](https://github.com/discord/discord-api-spec/blob/main/specs/openapi.json) from discord-api-spec. Only the code between the `generated code` markers is replaced.
+
+The docs and types are generated from the `--[=[ ]=]` doc blocks in `libs/`. After changing a doc block, regenerate them:
+
+```
+luvit tools/docgen.lua
+```
+
+`luvit tools/docgen.lua --check` only reports whether they are up to date. The tests fail when a public class, property, method or event has no doc block, or a doc block has no code.
+
+Doc block format:
+
+```lua
+--[=[
+@c Name x Base
+@d Description of the class.
+]=]
+
+--[=[@p name type Description of a property.]=]
+
+--[=[
+@m method
+@t http
+@p param type Description.
+@op optional type Description.
+@r type
+@d Description of the method.
+]=]
+
+--[=[
+@e eventName
+@p arg type
+@d Description of the event.
+]=]
+```
+
+Types are Lua types, class names, `T?` for nil-able, `T[]` for lists and `A|B` for either. `@t http` marks methods that make a REST request and return `nil` and an error message on failure, `@t ws` gateway messages, `@t mem` cache-only methods and `@t static` functions called with a dot.
 
 ## License
 

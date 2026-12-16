@@ -1,3 +1,10 @@
+--[=[
+@c Color
+@op value integer|string The color as a number.
+@op base integer The base of a string value.
+@d An RGB color, like a role or embed color. Supports `+`, `-`, `*`, `/` and comparisons.
+]=]
+
 local class = require('../class')
 local typing = require('../typing')
 
@@ -87,18 +94,50 @@ function Color:__init(n, base)
 	self._n = n and checkValue(n, base) or 0
 end
 
+--[=[
+@m fromDec
+@t static
+@p dec integer|string
+@r Color
+@d Creates a color from a decimal number.
+]=]
 function Color.fromDec(dec)
 	return Color(dec, 10)
 end
 
+--[=[
+@m fromHex
+@t static
+@p hex string
+@r Color
+@d Creates a color from a hex string, like `FF8800`.
+]=]
 function Color.fromHex(hex)
 	return Color(hex, 16)
 end
 
+--[=[
+@m fromRGB
+@t static
+@p r integer
+@p g integer
+@p b integer
+@r Color
+@d Creates a color from red, green and blue, each 0 to 255.
+]=]
 function Color.fromRGB(r, g, b)
 	return Color(bit.bor(checkByte(r, 16), checkByte(g, 8), checkByte(b, 0)))
 end
 
+--[=[
+@m fromHSV
+@t static
+@p h number
+@p s number
+@p v number
+@r Color
+@d Creates a color from hue (0 to 360), saturation and value (0 to 1).
+]=]
 function Color.fromHSV(h, s, v)
 	h = checkAngle(h)
 	s = checkFloat(s)
@@ -109,6 +148,15 @@ function Color.fromHSV(h, s, v)
 	return Color.fromRGB(r, g, b)
 end
 
+--[=[
+@m fromHSL
+@t static
+@p h number
+@p s number
+@p l number
+@r Color
+@d Creates a color from hue (0 to 360), saturation and lightness (0 to 1).
+]=]
 function Color.fromHSL(h, s, l)
 	h = checkAngle(h)
 	s = checkFloat(s)
@@ -172,6 +220,13 @@ function Color:__div(other)
 	end
 end
 
+--[=[
+@m lerp
+@p other Color
+@p t number
+@r Color
+@d Returns the color between this one and `other`: 0 is this color, 1 is `other`.
+]=]
 function Color:lerp(other, t)
 	t = checkFloat(t)
 	local r1, g1, b1 = checkColorRGB(self)
@@ -179,28 +234,64 @@ function Color:lerp(other, t)
 	return Color.fromRGB(lerp(r1, r2, t), lerp(g1, g2, t), lerp(b1, b2, t))
 end
 
+--[=[
+@m toString
+@r string
+@d Returns the color as text, like `#FF8800 (255, 136, 0)`.
+]=]
 function Color:toString()
 	return string.format('#%s (%i, %i, %i)', self:toHex(), self:toRGB())
 end
 
+--[=[
+@m toDec
+@r integer
+@d Returns the color as a number, as Discord uses it.
+]=]
 function Color:toDec()
 	return self._n
 end
 
+--[=[
+@m toHex
+@r string
+@d Returns the color as a hex string, like `FF8800`.
+]=]
 function Color:toHex()
 	return string.format('%06X', self._n)
 end
 
+--[=[
+@m toRGB
+@r integer
+@r integer
+@r integer
+@d Returns red, green and blue.
+]=]
 function Color:toRGB()
 	return self.r, self.g, self.b
 end
 
+--[=[
+@m toHSV
+@r number
+@r number
+@r number
+@d Returns hue, saturation and value.
+]=]
 function Color:toHSV()
 	local h, c, v = toHue(self:toRGB())
 	local s = v == 0 and 0 or c / v
 	return h, s, v
 end
 
+--[=[
+@m toHSL
+@r number
+@r number
+@r number
+@d Returns hue, saturation and lightness.
+]=]
 function Color:toHSL()
 	local h, c, v = toHue(self:toRGB())
 	local l = v - c * 0.5
@@ -208,18 +299,26 @@ function Color:toHSL()
 	return h, s, l
 end
 
+--[=[
+@m copy
+@r Color
+@d Returns a copy of the color.
+]=]
 function Color:copy()
 	return Color(self._n)
 end
 
+--[=[@p r integer The red part, 0 to 255.]=]
 function get:r()
 	return getByte(self._n, 16)
 end
 
+--[=[@p g integer The green part, 0 to 255.]=]
 function get:g()
 	return getByte(self._n, 8)
 end
 
+--[=[@p b integer The blue part, 0 to 255.]=]
 function get:b()
 	return getByte(self._n, 0)
 end

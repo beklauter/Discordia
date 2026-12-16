@@ -1,3 +1,10 @@
+--[=[
+@c Date
+@op s integer Seconds since 1970.
+@op us integer Extra microseconds.
+@d A point in time with microsecond precision. Without arguments, it is now. Supports adding and subtracting a Time, subtracting a Date, and comparisons.
+]=]
+
 local uv = require('uv')
 local class = require('../class')
 local enums = require('../enums')
@@ -154,6 +161,13 @@ local function parseString(patterns, tbl, str)
 	return tbl
 end
 
+--[=[
+@m fromISO
+@t static
+@p str string
+@r Date
+@d Creates a date from an ISO 8601 timestamp, like the ones Discord sends.
+]=]
 function Date.fromISO(str)
 
 	str = checkType('string', str)
@@ -186,30 +200,77 @@ function Date.fromISO(str)
 
 end
 
+--[=[
+@m fromSnowflake
+@t static
+@p id string
+@r Date
+@d Creates a date from the time inside a Discord ID.
+]=]
 function Date.fromSnowflake(id)
 	return Date.fromMilliseconds(math.floor(checkSnowflake(id) / 2^22) + DISCORD_EPOCH)
 end
 
+--[=[
+@m fromTable
+@t static
+@p tbl table
+@r Date
+@d Creates a date from an `os.date('*t')` table in local time.
+]=]
 function Date.fromTable(tbl)
 	return Date(toTime(checkType('table', tbl)))
 end
 
+--[=[
+@m fromTableUTC
+@t static
+@p tbl table
+@r Date
+@d Creates a date from an `os.date('!*t')` table in UTC.
+]=]
 function Date.fromTableUTC(tbl)
 	return Date(toTime(checkType('table', tbl), true))
 end
 
+--[=[
+@m fromSeconds
+@t static
+@p s integer
+@r Date
+@d Creates a date from seconds since 1970.
+]=]
 function Date.fromSeconds(s)
 	return Date(checkInteger(s, 10, 0))
 end
 
+--[=[
+@m fromMilliseconds
+@t static
+@p ms integer
+@r Date
+@d Creates a date from milliseconds since 1970.
+]=]
 function Date.fromMilliseconds(ms)
 	return Date(0, checkInteger(ms, 10, 0) * US_PER_MS)
 end
 
+--[=[
+@m fromMicroseconds
+@t static
+@p us integer
+@r Date
+@d Creates a date from microseconds since 1970.
+]=]
 function Date.fromMicroseconds(us)
 	return Date(0, checkInteger(us, 10, 0))
 end
 
+--[=[
+@m toISO
+@r string
+@d Returns the date as an ISO 8601 timestamp in UTC.
+]=]
 function Date:toISO()
 	local s, us = self:toParts()
 	if us > 0 then
@@ -219,10 +280,20 @@ function Date:toISO()
 	end
 end
 
+--[=[
+@m toSnowflake
+@r string
+@d Returns the smallest Discord ID of this time, useful for `before` and `after` queries.
+]=]
 function Date:toSnowflake()
 	return string.format('%i', (self:toMilliseconds() - DISCORD_EPOCH) * 2^22)
 end
 
+--[=[
+@m toTable
+@r table
+@d Returns the date as an `os.date('*t')` table in local time, with `usec`.
+]=]
 function Date:toTable()
 	local sec, usec = self:toParts()
 	local tbl = toDate('*t', sec)
@@ -230,6 +301,11 @@ function Date:toTable()
 	return tbl
 end
 
+--[=[
+@m toTableUTC
+@r table
+@d Returns the date as an `os.date('!*t')` table in UTC, with `usec`.
+]=]
 function Date:toTableUTC()
 	local sec, usec = self:toParts()
 	local tbl = toDate('!*t', sec)
@@ -237,26 +313,59 @@ function Date:toTableUTC()
 	return tbl
 end
 
+--[=[
+@m toString
+@op format string
+@r string
+@d Formats the date with `os.date`.
+]=]
 function Date:toString(fmt)
 	return toDate(fmt, self:toSeconds())
 end
 
+--[=[
+@m toSeconds
+@r number
+@d Returns the seconds since 1970.
+]=]
 function Date:toSeconds()
 	return self._s + self._us / US_PER_S
 end
 
+--[=[
+@m toMilliseconds
+@r number
+@d Returns the milliseconds since 1970.
+]=]
 function Date:toMilliseconds()
 	return self._s * MS_PER_S + self._us / US_PER_MS
 end
 
+--[=[
+@m toMicroseconds
+@r number
+@d Returns the microseconds since 1970.
+]=]
 function Date:toMicroseconds()
 	return self._s * US_PER_S + self._us
 end
 
+--[=[
+@m toParts
+@r integer
+@r integer
+@d Returns the whole seconds and the extra microseconds.
+]=]
 function Date:toParts()
 	return normalize(self._s, self._us, US_PER_S)
 end
 
+--[=[
+@m toMention
+@op style string A key of `enums.timestampStyle`, like `relativeTime`.
+@r string
+@d Returns a Discord timestamp that shows in each user's time zone, like `<t:1700000000:R>`.
+]=]
 function Date:toMention(style)
 	local t = math.floor(self:toSeconds())
 	if style then

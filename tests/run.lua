@@ -15,6 +15,7 @@ require('./test-methods')
 require('./test-interactions')
 require('./test-basics')
 require('./test-voice')
+require('./test-docs')
 
 require('./test-clock') -- Clock depends on Emitter
 require('./test-date') -- Date depends on Time

@@ -1,3 +1,9 @@
+--[=[
+@c Logger
+@p level string|integer The highest level to write, a name or value of `enums.logLevel`.
+@d Writes log lines with date and level to the console and, if set, a file. The client has one; `client:log` writes to it.
+]=]
+
 local uv = require('uv')
 local class = require('../class')
 local enums = require('../enums')
@@ -47,14 +53,29 @@ function Logger:__init(level)
 	self._useColors = true
 end
 
+--[=[
+@m setLevel
+@p level string|integer
+@d Sets the highest level to write.
+]=]
 function Logger:setLevel(level)
 	self._level = enums.logLevel(level)
 end
 
+--[=[
+@m setDateFormat
+@op format string
+@d Sets the `os.date` format of the date. Call it without a format for the default.
+]=]
 function Logger:setDateFormat(dateFormat)
 	self._dateFormat = dateFormat and checkType('string', dateFormat) or nil
 end
 
+--[=[
+@m setStream
+@op stream table|userdata
+@d Sets where console lines are written: anything with a `write` method. Call it without a stream to turn the console output off.
+]=]
 function Logger:setStream(stream)
 	local t = type(stream)
 	if (t == 'table' or t == 'userdata') and type(stream.write) == 'function' then
@@ -64,6 +85,11 @@ function Logger:setStream(stream)
 	end
 end
 
+--[=[
+@m setFile
+@op path string
+@d Also appends every line to a file. Call it without a path to stop.
+]=]
 function Logger:setFile(path)
 	if self._file then
 		uv.fs_close(self._file)
@@ -71,14 +97,29 @@ function Logger:setFile(path)
 	self._file = path and uv.fs_open(path, 'a', MODE) or nil
 end
 
+--[=[
+@m enableColors
+@d Colors the level labels in the console.
+]=]
 function Logger:enableColors()
 	self._useColors = true
 end
 
+--[=[
+@m disableColors
+@d Writes the level labels without colors.
+]=]
 function Logger:disableColors()
 	self._useColors = false
 end
 
+--[=[
+@m log
+@p level string|integer
+@p message string
+@op ... any
+@d Writes a line if `level` is at or below the logger's level. Extra arguments are formatted into `message` with `string.format`.
+]=]
 function Logger:log(level, msg, ...)
 
 	level = enums.logLevel(level)

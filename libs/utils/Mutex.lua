@@ -1,3 +1,8 @@
+--[=[
+@c Mutex
+@d Lets one coroutine at a time run a piece of code.
+]=]
+
 local class = require('../class')
 local helpers = require('../helpers')
 
@@ -10,6 +15,10 @@ function Mutex:__init()
 	self._owner = nil
 end
 
+--[=[
+@m lock
+@d Waits until the mutex is free and takes it.
+]=]
 function Mutex:lock()
 	local thread = coroutine.running()
 	if self._owner then
@@ -21,6 +30,10 @@ function Mutex:lock()
 	end
 end
 
+--[=[
+@m unlock
+@d Frees the mutex and wakes the next waiting coroutine. Only the coroutine that holds it can call this.
+]=]
 function Mutex:unlock()
 	assert(self._owner == coroutine.running(), 'mutex is not owned by current coroutine')
 	if #self._queue > 0 then

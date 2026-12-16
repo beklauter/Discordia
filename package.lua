@@ -35,5 +35,6 @@ return {
 	files = {
 		"!test*",
 		"!tools*",
+		"!docs*",
 	},
 }

@@ -1,3 +1,8 @@
+--[=[
+@c Emitter
+@d Calls listeners when an event is emitted. Each listener runs in its own coroutine, so it may wait for requests.
+]=]
+
 local class = require('../class')
 local typing = require('../typing')
 local helpers = require('../helpers')
@@ -31,14 +36,34 @@ function Emitter:__init()
 	self._listeners = setmetatable({}, meta)
 end
 
+--[=[
+@m on
+@p eventName string
+@p callback function
+@r function
+@d Adds a listener. Returns the callback, to remove it later.
+]=]
 function Emitter:on(eventName, callback)
 	return self._listeners(eventName, callback)
 end
 
+--[=[
+@m once
+@p eventName string
+@p callback function
+@r function
+@d Adds a listener that is removed after its first call.
+]=]
 function Emitter:once(eventName, callback)
 	return self._listeners(eventName, callback, true)
 end
 
+--[=[
+@m emit
+@p eventName string
+@op ... any
+@d Calls every listener of the event with the arguments.
+]=]
 function Emitter:emit(eventName, ...)
 	local listeners = self._listeners[checkType('string', eventName)]
 	if #listeners == 0 then return end
@@ -57,6 +82,12 @@ function Emitter:emit(eventName, ...)
 	end
 end
 
+--[=[
+@m getListeners
+@p eventName string
+@r function[]
+@d Returns the callbacks of an event.
+]=]
 function Emitter:getListeners(eventName)
 	local listeners = self._listeners[checkType('string', eventName)]
 	local new = {}
@@ -66,6 +97,13 @@ function Emitter:getListeners(eventName)
 	return new
 end
 
+--[=[
+@m removeListener
+@p eventName string
+@p callback function
+@r boolean
+@d Removes a listener. Returns whether it was found.
+]=]
 function Emitter:removeListener(eventName, callback)
 	local listeners = self._listeners[checkType('string', eventName)]
 	checkCallable(callback)
@@ -78,6 +116,11 @@ function Emitter:removeListener(eventName, callback)
 	return false
 end
 
+--[=[
+@m removeAllListeners
+@op eventName string
+@d Removes every listener of an event, or of every event.
+]=]
 function Emitter:removeAllListeners(eventName)
 	if eventName then
 		self._listeners[checkType('string', eventName)] = nil
@@ -88,6 +131,15 @@ function Emitter:removeAllListeners(eventName)
 	end
 end
 
+--[=[
+@m waitFor
+@p eventName string
+@op timeout number
+@op predicate function
+@r boolean success
+@r any ...
+@d Waits in the current coroutine until the event is emitted and `predicate` returns true for its arguments. Returns `true` and the arguments, or `false` after `timeout` milliseconds.
+]=]
 function Emitter:waitFor(eventName, timeout, predicate)
 
 	eventName = checkType('string', eventName)

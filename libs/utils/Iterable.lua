@@ -1,3 +1,8 @@
+--[=[
+@c Iterable<T>
+@d A read-only list of objects. `pairs` gives each object by its ID, `ipairs` and `#` work like on an array.
+]=]
+
 local class = require('../class')
 local typing = require('../typing')
 
@@ -43,6 +48,12 @@ function Iterable:__ipairs()
 	end
 end
 
+--[=[
+@m get
+@p key string|integer
+@r T?
+@d Returns the object with this ID, or at this index for a number.
+]=]
 function Iterable:get(k)
 	local t = type(k)
 	if t == 'string' then
@@ -61,10 +72,20 @@ function Iterable:get(k)
 	end
 end
 
+--[=[
+@m sort
+@p sorter function
+@d Sorts the list in place, like `table.sort`.
+]=]
 function Iterable:sort(sorter)
 	return table.sort(self._arr, checkType('function', sorter))
 end
 
+--[=[
+@m iter
+@r function
+@d Returns an iterator over the objects, for `for obj in iterable:iter() do`.
+]=]
 function Iterable:iter()
 	local i = 0
 	local arr = self._arr
@@ -74,6 +95,12 @@ function Iterable:iter()
 	end
 end
 
+--[=[
+@m filter
+@p fn function
+@r Iterable<T>
+@d Returns a new Iterable with the objects for which `fn` returns true.
+]=]
 function Iterable:filter(fn)
 	checkCallable(fn)
 	local new = {}
@@ -85,6 +112,12 @@ function Iterable:filter(fn)
 	return Iterable(new, self._key)
 end
 
+--[=[
+@m count
+@p fn function
+@r integer
+@d Returns how many objects `fn` returns true for.
+]=]
 function Iterable:count(fn)
 	checkCallable(fn)
 	local n = 0
@@ -96,6 +129,12 @@ function Iterable:count(fn)
 	return n
 end
 
+--[=[
+@m find
+@p fn function
+@r T?
+@d Returns the first object for which `fn` returns true.
+]=]
 function Iterable:find(fn)
 	checkCallable(fn)
 	for _, v in ipairs(self._arr) do
@@ -105,6 +144,11 @@ function Iterable:find(fn)
 	end
 end
 
+--[=[
+@m forEach
+@p fn function
+@d Calls `fn` with every object.
+]=]
 function Iterable:forEach(fn)
 	checkCallable(fn)
 	for _, v in ipairs(self._arr) do
@@ -112,6 +156,11 @@ function Iterable:forEach(fn)
 	end
 end
 
+--[=[
+@m toArray
+@r T[]
+@d Returns the objects as a new array.
+]=]
 function Iterable:toArray()
 	local ret = {}
 	for _, v in ipairs(self._arr) do
@@ -120,6 +169,11 @@ function Iterable:toArray()
 	return ret
 end
 
+--[=[
+@m toTable
+@r table
+@d Returns the objects as a new table by ID.
+]=]
 function Iterable:toTable()
 	if self._key then
 		local ret = {}
@@ -132,14 +186,30 @@ function Iterable:toTable()
 	end
 end
 
+--[=[
+@m random
+@r T?
+@d Returns a random object.
+]=]
 function Iterable:random()
 	return self._arr[math.random(#self._arr)]
 end
 
+--[=[
+@m copy
+@r Iterable<T>
+@d Returns a copy of the list.
+]=]
 function Iterable:copy()
 	return Iterable(self:toArray(), self._key)
 end
 
+--[=[
+@m select
+@p ... string
+@r table[]
+@d Returns a row for every object with the values of these properties, like `members:select('id', 'name')`.
+]=]
 function Iterable:select(...)
 	local rows = {}
 	local keys, n = {...}, select('#', ...)

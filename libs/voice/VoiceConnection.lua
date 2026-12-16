@@ -1,3 +1,8 @@
+--[=[
+@c VoiceConnection
+@d A connection to a voice channel, from `channel:join()`. It plays audio, encrypted end-to-end with DAVE, and reconnects on its own after network drops.
+]=]
+
 local json = require('json')
 local uv = require('uv')
 local ffi = require('ffi')
@@ -90,26 +95,38 @@ function VoiceConnection:__init(guildId, client)
 	self._retryDelay = RETRY_DELAY
 end
 
+--[=[
+@m log
+@p level string|integer
+@p message string
+@op ... any
+@d Writes a log line through the client, prefixed with the guild ID.
+]=]
 function VoiceConnection:log(level, msg, ...)
 	return self._client:log(level, 'Voice %s : ' .. msg, self._guildId, ...)
 end
 
+--[=[@p guildId string The ID of the guild.]=]
 function get:guildId()
 	return self._guildId
 end
 
+--[=[@p channelId string? The ID of the voice channel.]=]
 function get:channelId()
 	return self._channelId
 end
 
+--[=[@p ready boolean Whether audio can be played.]=]
 function get:ready()
 	return not not self._ready
 end
 
+--[=[@p playing boolean Whether audio is playing.]=]
 function get:playing()
 	return self._current ~= nil
 end
 
+--[=[@p paused boolean Whether playing is paused.]=]
 function get:paused()
 	return not not self._paused
 end
@@ -287,6 +304,12 @@ function VoiceConnection:_close(conn, code)
 	end)()
 end
 
+--[=[
+@e voiceDisconnect
+@p guildId string
+@p reason string
+@d Emitted when a voice connection closes for good: after `close`, after the bot was moved out or kicked, or when reconnecting failed.
+]=]
 function VoiceConnection:_cleanup(reason)
 	if self._closed then return end
 	self._closed = true
@@ -615,6 +638,14 @@ function VoiceConnection:_play(stream, duration)
 
 end
 
+--[=[
+@m playPCM
+@p source string|function|table
+@op duration number Stop after these milliseconds.
+@r number?
+@r string reason
+@d Plays 48 kHz stereo 16-bit PCM and waits until it ends: a string, a function that returns two samples per call, or a stream with a `read(bytes)` method. Returns the milliseconds played and why it stopped.
+]=]
 function VoiceConnection:playPCM(source, duration)
 	local stream
 	if type(source) == 'string' then
@@ -629,6 +660,14 @@ function VoiceConnection:playPCM(source, duration)
 	return self:_play(stream, duration)
 end
 
+--[=[
+@m playFFmpeg
+@p path string
+@op duration number Stop after these milliseconds.
+@r number?
+@r string reason
+@d Plays a file or URL through ffmpeg and waits until it ends. Returns the milliseconds played and why it stopped.
+]=]
 function VoiceConnection:playFFmpeg(path, duration)
 	if not self._ready then
 		return nil, 'Connection is not ready'
@@ -639,20 +678,37 @@ function VoiceConnection:playFFmpeg(path, duration)
 	return elapsed, reason
 end
 
+--[=[
+@m pause
+@d Pauses playing.
+]=]
 function VoiceConnection:pause()
 	self._paused = true
 end
 
+--[=[
+@m resume
+@d Continues playing.
+]=]
 function VoiceConnection:resume()
 	self._paused = nil
 end
 
+--[=[
+@m stop
+@d Stops playing. The waiting `play` call returns.
+]=]
 function VoiceConnection:stop()
 	if self._current then
 		self._current.stopped = true
 	end
 end
 
+--[=[
+@m setBitrate
+@p bitrate integer
+@d Sets the Opus bitrate in bits per second, default 64000.
+]=]
 function VoiceConnection:setBitrate(bitrate)
 	self._bitrate = bitrate
 	if self._encoder then
@@ -660,6 +716,11 @@ function VoiceConnection:setBitrate(bitrate)
 	end
 end
 
+--[=[
+@m setComplexity
+@p complexity integer
+@d Sets the Opus encoder complexity, 0 to 10, default 5.
+]=]
 function VoiceConnection:setComplexity(complexity)
 	self._complexity = complexity
 	if self._encoder then
@@ -667,6 +728,11 @@ function VoiceConnection:setComplexity(complexity)
 	end
 end
 
+--[=[
+@m close
+@op reason string Shown in the `voiceDisconnect` event.
+@d Leaves the voice channel.
+]=]
 function VoiceConnection:close(reason)
 	if self._closed then return end
 	local shard = self._client:_shardFor(self._guildId)

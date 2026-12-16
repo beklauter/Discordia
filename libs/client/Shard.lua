@@ -80,6 +80,13 @@ function Shard:disconnect()
 	end
 end
 
+--[=[
+@e shardDisconnect
+@p shardId integer
+@p code integer?
+@p reason string?
+@d Emitted when a shard's gateway connection closes. The shard reconnects on its own unless the code is fatal.
+]=]
 function Shard:_disconnect(conn)
 
 	if self._conn ~= conn then return end
@@ -174,6 +181,16 @@ function Shard:_identify(conn)
 	})
 end
 
+--[=[
+@e shardReady
+@p shardId integer
+@d Emitted when a shard has identified. Its guilds are still loading.
+]=]
+--[=[
+@e shardResumed
+@p shardId integer
+@d Emitted when a shard resumed its session after a reconnect. Missed events are replayed.
+]=]
 function Shard:_handle(conn, payload)
 
 	local op, d = payload.op, payload.d

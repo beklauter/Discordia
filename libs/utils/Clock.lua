@@ -1,3 +1,8 @@
+--[=[
+@c Clock x Emitter
+@d Emits an event when a part of the date changes, checked every second: `sec`, `min`, `hour`, `day`, `month`, `year`, `wday`, `yday` and `isdst`. Each event gets the `os.date('*t')` table.
+]=]
+
 local helpers = require('../helpers')
 local class = require('../class')
 local Emitter = require('./Emitter')
@@ -9,6 +14,11 @@ function Clock:__init()
 	self._interval = nil
 end
 
+--[=[
+@m start
+@op utc boolean Use UTC instead of local time.
+@d Starts the clock.
+]=]
 function Clock:start(utc)
 	if self._interval then return end
 	local fmt = utc and '!*t' or '*t'
@@ -24,6 +34,10 @@ function Clock:start(utc)
 	end)
 end
 
+--[=[
+@m stop
+@d Stops the clock.
+]=]
 function Clock:stop()
 	if not self._interval then return end
 	helpers.clearTimer(self._interval)
