@@ -14,10 +14,7 @@ function Channel:getGuild()
 end
 
 function Channel:send(payload, files)
-	if type(payload) == 'string' then
-		payload = {content = payload}
-	end
-	return self._client:_message(self._client._api:createMessage(self.id, payload, files))
+	return self._client:_message(self._client._api:createMessage(self.id, self._client:_payload(payload), files))
 end
 
 function Channel:getMessage(id)

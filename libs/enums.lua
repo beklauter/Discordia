@@ -98,6 +98,22 @@ enum 'gatewayIntent' {
 	directMessagePolls          = 0x2000000,
 }
 
+enum 'messageFlag' {
+	crossposted                     = 0x0001,
+	isCrosspost                     = 0x0002,
+	suppressEmbeds                  = 0x0004,
+	sourceMessageDeleted            = 0x0008,
+	urgent                          = 0x0010,
+	hasThread                       = 0x0020,
+	ephemeral                       = 0x0040,
+	loading                         = 0x0080,
+	failedToMentionSomeRolesInThread = 0x0100,
+	suppressNotifications           = 0x1000,
+	isVoiceMessage                  = 0x2000,
+	hasSnapshot                     = 0x4000,
+	isComponentsV2                  = 0x8000,
+}
+
 ---- begin generated code ----
 
 enum "actionType" {

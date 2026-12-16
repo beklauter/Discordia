@@ -22,6 +22,11 @@ local checkOptions = typing.checkOptions
 local checkStringStrict = typing.checkStringStrict
 local checkInteger = typing.checkInteger
 local now, sleepUntil = helpers.now, helpers.sleepUntil
+local bor = bit.bor
+
+local EPHEMERAL = enums.messageFlag.ephemeral
+local COMPONENTS_V2 = enums.messageFlag.isComponentsV2
+local ACTION_ROW = enums.messageComponentType.actionRow
 
 local IDENTIFY_DELAY = constants.IDENTIFY_DELAY
 local PRIVILEGED = {guildMembers = true, guildPresences = true, messageContent = true}
@@ -124,6 +129,27 @@ function Client:_newUser(data)
 	return user
 end
 
+function Client:_payload(payload)
+	if type(payload) == 'string' then
+		return {content = payload}
+	end
+	local flags = payload.flags or 0
+	if payload.ephemeral then
+		payload.ephemeral = nil
+		flags = bor(flags, EPHEMERAL)
+	end
+	for _, component in ipairs(payload.components or {}) do
+		if component.type ~= ACTION_ROW then
+			flags = bor(flags, COMPONENTS_V2)
+			break
+		end
+	end
+	if flags ~= 0 then
+		payload.flags = flags
+	end
+	return payload
+end
+
 function Client:_message(data, err)
 	if data then
 		return Message(data, self)
@@ -183,6 +209,21 @@ function Client:getMember(guildId, userId)
 	if not data then return nil, err end
 	data.guild_id = guildId
 	return Member(data, self)
+end
+
+function Client:setCommands(commands, guildId)
+	local api = self._api
+	local id = self._applicationId
+	if not id then
+		local application, err = api:getMyApplication()
+		if not application then return nil, err end
+		id = application.id
+		self._applicationId = id
+	end
+	if guildId then
+		return api:bulkSetGuildApplicationCommands(id, guildId, commands)
+	end
+	return api:bulkSetApplicationCommands(id, commands)
 end
 
 function Client:log(...)

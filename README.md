@@ -2,7 +2,7 @@
 
 A rebuild of [Discordia](https://github.com/SinisterRectus/Discordia), the Discord API library for Lua on [Luvit](https://luvit.io), based on its `sandbox` branch.
 
-Work in progress: bots can connect, cache guilds and answer messages. For a complete library, use Discordia 2.x.
+Work in progress: bots can connect, cache guilds, answer messages and handle slash commands, buttons, select menus and modals without extra libraries. For a complete library, use Discordia 2.x.
 
 ```lua
 local discordia = require('discordia')
@@ -19,6 +19,30 @@ end)
 client:run('BOT_TOKEN')
 ```
 
+Slash commands and components:
+
+```lua
+client:on('ready', function()
+	client:setCommands({
+		{name = 'ping', description = 'Replies with Pong!'},
+	})
+end)
+
+client:on('interactionCreate', function(interaction)
+	if interaction.commandName == 'ping' then
+		interaction:reply({
+			content = 'Pong!',
+			ephemeral = true,
+			components = {{type = 1, components = {{type = 2, style = 1, label = 'Again', custom_id = 'again'}}}},
+		})
+	elseif interaction.customId == 'again' then
+		interaction:update('Pong again!')
+	end
+end)
+```
+
+Messages that use Components V2 (containers, text displays, sections ...) get the `isComponentsV2` flag automatically.
+
 ## Status
 
 - [x] REST client for every endpoint of the Discord API v10, generated from [discord-api-spec](https://github.com/discord/discord-api-spec)
@@ -32,7 +56,11 @@ client:run('BOT_TOKEN')
   - static objects: an object never changes after it is created, every update creates a new one
   - the cache is filled by gateway events only; `get` methods fall back to REST and do not cache the result
   - users, guilds, channels and threads, roles, members, messages
-- [ ] Interactions and components: slash commands, buttons, select menus and modals built in, no extra library
+- [x] Interactions and components, built in, no extra library
+  - `interactionCreate` for slash and context menu commands, buttons, select menus, modals and autocomplete
+  - `options` and `subcommand` for slash commands, `values` for select menus, `fields` for modals
+  - `reply`, `defer`, `update`, `deferUpdate`, `showModal`, `autocomplete`, `editReply`, `deleteReply`, `followUp`
+  - `client:setCommands` registers global or guild commands
 - [ ] Voice
 
 ## Development

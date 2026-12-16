@@ -34,18 +34,13 @@ function Message:getGuild()
 end
 
 function Message:reply(payload, files)
-	if type(payload) == 'string' then
-		payload = {content = payload}
-	end
+	payload = self._client:_payload(payload)
 	payload.message_reference = {message_id = self.id}
 	return self._client:_message(self._client._api:createMessage(self.channelId, payload, files))
 end
 
 function Message:edit(payload, files)
-	if type(payload) == 'string' then
-		payload = {content = payload}
-	end
-	return self._client:_message(self._client._api:updateMessage(self.channelId, self.id, payload, files))
+	return self._client:_message(self._client._api:updateMessage(self.channelId, self.id, self._client:_payload(payload), files))
 end
 
 function Message:delete(reason)

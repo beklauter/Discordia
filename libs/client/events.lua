@@ -1,5 +1,6 @@
 local Channel = require('../containers/Channel')
 local Guild = require('../containers/Guild')
+local Interaction = require('../containers/Interaction')
 local Member = require('../containers/Member')
 local Message = require('../containers/Message')
 local Role = require('../containers/Role')
@@ -104,6 +105,7 @@ local events = {}
 
 function events.READY(d, client, shard)
 	client._user = client:_newUser(d.user)
+	client._applicationId = d.application and d.application.id or client._applicationId
 	local pending = {}
 	for _, guild in ipairs(d.guilds) do
 		pending[guild.id] = true
@@ -209,6 +211,10 @@ end
 
 function events.MESSAGE_DELETE(d, client)
 	return client:emit('messageDelete', Message(d, client))
+end
+
+function events.INTERACTION_CREATE(d, client)
+	return client:emit('interactionCreate', Interaction(d, client))
 end
 
 return events

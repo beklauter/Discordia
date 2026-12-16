@@ -16,7 +16,7 @@ local USER_AGENT = constants.USER_AGENT
 local MULTIPART_CONTENT_TYPE = 'multipart/form-data; boundary='
 local MAX_RETRIES = 5
 
-local MAJOR = {channels = true, guilds = true, webhooks = true}
+local MAJOR = {channels = true, guilds = true, webhooks = true, interactions = true}
 local JSON_BODY = {POST = true, PUT = true, PATCH = true}
 
 local function encodeChar(char)
