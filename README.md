@@ -99,6 +99,8 @@ Voice needs three native libraries next to your bot or on the library path:
   - `client:setCommands` registers global or guild commands
 - [x] Voice
   - voice gateway v8 with buffered resume and reconnects when heartbeats are not acknowledged
+  - failed resumes are retried up to 5 times with growing delays; an invalid or timed out session joins the channel again
+  - after close code 4014 or 4022 the connection waits 5 seconds for a new voice server, so moving the bot does not end it
   - end-to-end encryption with the DAVE protocol, which Discord requires since March 2026
   - transport encryption with AES-256-GCM, or XChaCha20-Poly1305 when the server's hardware has no AES support
   - `channel:join`, `client:getVoiceConnection`, `playFFmpeg`, `playPCM`, `pause`, `resume`, `stop`, `setBitrate`, `setComplexity`, `close`

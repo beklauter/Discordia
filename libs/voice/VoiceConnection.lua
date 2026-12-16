@@ -19,6 +19,11 @@ local setTimeout, setInterval, clearTimer = helpers.setTimeout, helpers.setInter
 
 local GATEWAY_PATH = '/?v=8'
 local TIMEOUT = 10000
+local GRACE = 5000
+local RETRY_DELAY = 1000
+local MAX_ATTEMPTS = 5
+local REJOIN = {[4006] = true, [4009] = true}
+local RECOVERABLE = {[4014] = true, [4022] = true}
 local CHANNELS = 2
 local SAMPLE_RATE = 48000
 local FRAME_DURATION = 20
@@ -81,6 +86,8 @@ function VoiceConnection:__init(guildId, client)
 	self._waiting = {}
 	self._bitrate = 64000
 	self._complexity = 5
+	self._grace = GRACE
+	self._retryDelay = RETRY_DELAY
 end
 
 function VoiceConnection:log(level, msg, ...)
@@ -122,13 +129,20 @@ function VoiceConnection:_join(channelId)
 	return self:_wait()
 end
 
+function VoiceConnection:_arm(ms, reason)
+	if self._timeout then
+		clearTimer(self._timeout)
+	end
+	self._timeout = setTimeout(ms, function()
+		self._timeout = nil
+		return wrap(self.close)(self, reason)
+	end)
+end
+
 function VoiceConnection:_wait()
 	table.insert(self._waiting, (running()))
 	if not self._timeout then
-		self._timeout = setTimeout(TIMEOUT, function()
-			self._timeout = nil
-			return wrap(self.close)(self, 'Voice connection timed out')
-		end)
+		self:_arm(TIMEOUT, 'Voice connection timed out')
 	end
 	return yield()
 end
@@ -167,6 +181,7 @@ function VoiceConnection:_start()
 	self._token, self._endpoint = server.token, server.endpoint
 	self._ready = false
 	self._dave = nil
+	self:_arm(TIMEOUT, 'Voice connection timed out')
 	local old = self._conn
 	if old then
 		self._conn = nil
@@ -183,7 +198,12 @@ function VoiceConnection:_connect(resume)
 	self:log('info', 'Connecting to %s', self._endpoint)
 	local success, res, read, write = pcall(websocket.connect, options)
 	if not success or not res then
-		return self:_cleanup('Could not connect: ' .. tostring(success and read or res))
+		local err = 'Could not connect: ' .. tostring(success and read or res)
+		self:log('warning', err)
+		if resume or self._attempts then
+			return self:_reconnect(resume)
+		end
+		return self:_cleanup(err)
 	end
 
 	local conn = {write = write, socket = res.socket, mutex = Mutex(), resume = resume}
@@ -223,10 +243,39 @@ function VoiceConnection:_disconnect(conn)
 	local code, reason = conn.code, conn.reason
 	self:log('info', 'Disconnected (%s %s)', code or 'no close code', reason or '')
 	if self._closed then return end
-	if conn.ready and resumable(code) then
+	reason = reason and #reason > 0 and reason or 'Disconnected with close code ' .. tostring(code)
+	if resumable(code) and (conn.ready or conn.resume) then
+		return self:_reconnect(true)
+	elseif REJOIN[code] then
+		return self:_reconnect(false)
+	elseif RECOVERABLE[code] then
+		self._ready = false
+		return self:_arm(self._grace, reason)
+	end
+	return self:_cleanup(reason)
+end
+
+function VoiceConnection:_reconnect(resume)
+	local attempts = (self._attempts or 0) + 1
+	if attempts > MAX_ATTEMPTS then
+		return self:_cleanup('Could not reconnect')
+	end
+	self._attempts = attempts
+	if attempts > 1 then
+		sleep(self._retryDelay * 2 ^ (attempts - 2))
+		if self._closed or self._conn then return end
+	end
+	if resume then
+		self:log('info', 'Resuming, attempt %i', attempts)
 		return self:_connect(true)
 	end
-	return self:_cleanup(reason and #reason > 0 and reason or 'Disconnected with close code ' .. tostring(code))
+	self:log('info', 'Rejoining, attempt %i', attempts)
+	self._ready = false
+	local shard = self._client:_shardFor(self._guildId)
+	if shard and shard:_updateVoice(self._guildId, self._channelId) then
+		return self:_arm(TIMEOUT, 'Voice connection timed out')
+	end
+	return self:_reconnect(false)
 end
 
 function VoiceConnection:_close(conn, code)
@@ -339,11 +388,16 @@ function VoiceConnection:_handle(conn, op, d)
 			self:_daveInit(conn)
 		end
 		self._ready = true
+		self._attempts = nil
+		if self._current then
+			self:_setSpeaking(true)
+		end
 		self:log('info', 'Ready (%s, DAVE v%i)', d.mode, self._dave.version)
 		return self:_notify(self)
 
 	elseif op == RESUMED then
 		conn.ready = true
+		self._attempts = nil
 		return self:log('info', 'Resumed')
 
 	elseif op == HEARTBEAT_ACK then

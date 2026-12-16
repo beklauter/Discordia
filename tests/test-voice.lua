@@ -17,11 +17,17 @@ local sleep, assertResume = helpers.sleep, helpers.assertResume
 local pack, unpack, char = string.pack, string.unpack, string.char
 
 local conns = {}
+local failures = 0
 local previous = websocket.connect
 websocket.connect = function(options)
 
 	if options.host ~= 'voice.test' then
 		return previous(options)
+	end
+
+	if failures > 0 then
+		failures = failures - 1
+		return error('connection refused')
 	end
 
 	local conn = {options = options, sent = {}, inbox = {}}
@@ -190,6 +196,7 @@ client._shardCount = 1
 local voiceUpdates = {}
 local shard = {_id = 0}
 function shard:_updateVoice(guildId, channelId)
+	if self.offline then return false end
 	table.insert(voiceUpdates, {guildId, channelId})
 	return true
 end
@@ -293,6 +300,16 @@ coroutine.wrap(function()
 
 	local key = {}
 	for i = 1, 32 do key[i] = i + 64 end
+
+	local function handshake(conn, ssrc, token)
+		conn.push(8, {heartbeat_interval = 60000})
+		assertEqual(last(conn).op, 0)
+		assertEqual(last(conn).d.token, token)
+		conn.push(2, {ssrc = ssrc, ip = '127.0.0.1', port = serverPort, modes = {'aead_aes256_gcm_rtpsize'}}, 1)
+		sleep(50)
+		assertEqual(last(conn).op, 1)
+		conn.push(4, {mode = 'aead_aes256_gcm_rtpsize', secret_key = key, dave_protocol_version = 0}, 2)
+	end
 	c.push(4, {mode = 'aead_aes256_gcm_rtpsize', secret_key = key, dave_protocol_version = 1}, 3)
 	assertEqual(joined[1], voice)
 	assertTrue(voice.ready)
@@ -432,18 +449,65 @@ coroutine.wrap(function()
 	e.push(9, nil, 18)
 	assertTrue(voice.ready)
 
-	local moved
+	voice._retryDelay = 20
+	failures = 2
+	e.close(4015, 'Voice server crashed')
+	assertEqual(voice._attempts, 2)
+	sleep(150)
+	assertEqual(failures, 0)
+	assertEqual(#conns, 4)
+	local g = conns[4]
+	g.push(8, {heartbeat_interval = 60000})
+	assertEqual(last(g).op, 7)
+	assertEqual(last(g).d.seq_ack, 18)
+	g.close(4015, 'Voice server crashed')
+	sleep(150)
+	assertEqual(#conns, 5)
+	g = conns[5]
+	g.push(8, {heartbeat_interval = 60000})
+	assertEqual(last(g).op, 7)
+	g.push(9, nil, 19)
+	assertNil(voice._attempts)
+
+	local updates = #voiceUpdates
+	local playing
+	coroutine.wrap(function()
+		playing = {voice:playPCM(counter(), 5000)}
+	end)()
+	sleep(40)
+	g.close(4006, 'Session no longer valid')
+	assertEqual(#voiceUpdates, updates + 1)
+	assertEqual(voiceUpdates[#voiceUpdates][1], '1')
+	assertEqual(voiceUpdates[#voiceUpdates][2], '2')
+	assertTrue(not voice.ready)
+	assertEqual(client:getVoiceConnection('1'), voice)
+	client:_dispatch('VOICE_SERVER_UPDATE', {guild_id = '1', token = 't3', endpoint = 'voice.test:443'}, shard)
+	assertEqual(#conns, 6)
+	local h = conns[6]
+	handshake(h, 9, 't3')
+	assertTrue(voice.ready)
+	assertNil(voice._attempts)
+	assertEqual(last(h).op, 5)
+	assertEqual(last(h).d.speaking, 1)
+	assertEqual(last(h).d.ssrc, 9)
+	assertTrue(voice.playing)
+	voice:stop()
+	sleep(300)
+	assertEqual(playing[2], 'stopped')
+	e = h
+
+	local moved, pending
 	coroutine.wrap(function()
 		moved = {Channel({id = '3', guild_id = '1', type = 2}, client):join()}
 	end)()
-	assertEqual(voiceUpdates[2][2], '3')
+	assertEqual(voiceUpdates[#voiceUpdates][2], '3')
 	client:_dispatch('VOICE_STATE_UPDATE', {guild_id = '1', channel_id = '3', user_id = '10', session_id = 's1'}, shard)
-	assertEqual(#conns, 3)
+	assertEqual(#conns, 6)
 	client:_dispatch('VOICE_SERVER_UPDATE', {guild_id = '1', token = 't2', endpoint = 'voice.test:443'}, shard)
-	assertEqual(#conns, 4)
+	assertEqual(#conns, 7)
 	assertEqual(e.closeCode, 1000)
 	assertTrue(not voice.ready)
-	local f = conns[4]
+	local f = conns[7]
 	f.push(8, {heartbeat_interval = 60000})
 	assertEqual(last(f).op, 0)
 	assertEqual(last(f).d.token, 't2')
@@ -461,14 +525,48 @@ coroutine.wrap(function()
 	assertEqual(payloads(first)[1], 'O1')
 	assertEqual(unpack('>I4', packets[first], 9), 8)
 
+	voice._grace = 50
 	f.close(4014, 'Disconnected')
-	assertEqual(#conns, 4)
+	assertEqual(client:getVoiceConnection('1'), voice)
+	assertTrue(not voice.ready)
+	client:_dispatch('VOICE_SERVER_UPDATE', {guild_id = '1', token = 't4', endpoint = 'voice.test:443'}, shard)
+	assertEqual(#conns, 8)
+	sleep(100)
+	assertEqual(client:getVoiceConnection('1'), voice)
+	assertEqual(#disconnects, 0)
+	local k = conns[8]
+	handshake(k, 10, 't4')
+	assertTrue(voice.ready)
+
+	k.close(4014, 'Disconnected')
+	assertEqual(client:getVoiceConnection('1'), voice)
+	assertEqual(#disconnects, 0)
+	sleep(100)
+	assertEqual(#conns, 8)
 	assertNil(client:getVoiceConnection('1'))
 	assertTrue(not voice.ready)
 	assertEqual(disconnects[1][1], '1')
 	assertEqual(disconnects[1][2], 'Disconnected')
 
-	local pending
+	coroutine.wrap(function()
+		pending = {Channel({id = '8', guild_id = '7', type = 2}, client):join()}
+	end)()
+	local lost = client:getVoiceConnection('7')
+	lost._retryDelay = 10
+	client:_dispatch('VOICE_STATE_UPDATE', {guild_id = '7', channel_id = '8', user_id = '10', session_id = 's7'}, shard)
+	client:_dispatch('VOICE_SERVER_UPDATE', {guild_id = '7', token = 't7', endpoint = 'voice.test:443'}, shard)
+	assertEqual(#conns, 9)
+	handshake(conns[9], 11, 't7')
+	assertEqual(pending[1], lost)
+	shard.offline = true
+	conns[9].close(4009, 'Session timeout')
+	assertEqual(lost._attempts, 2)
+	sleep(300)
+	assertNil(client:getVoiceConnection('7'))
+	assertEqual(disconnects[2][1], '7')
+	assertEqual(disconnects[2][2], 'Could not reconnect')
+	shard.offline = false
+
 	coroutine.wrap(function()
 		pending = {Channel({id = '6', guild_id = '5', type = 2}, client):join()}
 	end)()
