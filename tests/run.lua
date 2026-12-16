@@ -12,6 +12,7 @@ require('./test-gateway')
 require('./test-events')
 require('./test-interactions')
 require('./test-basics')
+require('./test-voice')
 
 require('./test-clock') -- Clock depends on Emitter
 require('./test-date') -- Date depends on Time

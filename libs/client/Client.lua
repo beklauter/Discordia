@@ -15,6 +15,8 @@ local Guild = require('../containers/Guild')
 local Member = require('../containers/Member')
 local Message = require('../containers/Message')
 local User = require('../containers/User')
+local VoiceConnection = require('../voice/VoiceConnection')
+local voiceLibs = require('../voice/libs')
 local Iterable = require('../utils/Iterable')
 local Logger = require('../utils/Logger')
 local Emitter = require('../utils/Emitter')
@@ -70,6 +72,7 @@ function Client:__init(options)
 	self._messageIds = {}
 	self._messageIndex = 0
 	self._messageCacheSize = options.messageCacheSize
+	self._voice = {}
 end
 
 function Client:run(token)
@@ -269,6 +272,28 @@ function Client:setCommands(commands, guildId)
 		return api:bulkSetGuildApplicationCommands(id, guildId, commands)
 	end
 	return api:bulkSetApplicationCommands(id, commands)
+end
+
+function Client:_shardFor(guildId)
+	return self._shardCount and self._shards[helpers.shardIndex(guildId, self._shardCount)]
+end
+
+function Client:_joinVoice(guildId, channelId)
+	for _, name in ipairs({'sodium', 'opus', 'dave'}) do
+		if not voiceLibs[name] then
+			return nil, 'lib' .. name .. ' not found'
+		end
+	end
+	local voice = self._voice[guildId]
+	if not voice then
+		voice = VoiceConnection(guildId, self)
+		self._voice[guildId] = voice
+	end
+	return voice:_join(channelId)
+end
+
+function Client:getVoiceConnection(guildId)
+	return self._voice[guildId]
 end
 
 function Client:log(...)

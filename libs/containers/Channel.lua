@@ -21,6 +21,10 @@ function Channel:getMessage(id)
 	return self._client:getMessage(self.id, id)
 end
 
+function Channel:join()
+	return self._client:_joinVoice(self.guildId, self.id)
+end
+
 function Channel:delete(reason)
 	return self._client:_done(self._client._api:deleteChannel(self.id, reason))
 end

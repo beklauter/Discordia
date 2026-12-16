@@ -104,8 +104,17 @@ local function sleepUntil(time)
 	end
 end
 
+local function shardIndex(id, count)
+	local r, m = 0, 4194304 * count
+	for digit in id:gmatch('%d') do
+		r = (r * 10 + digit) % m
+	end
+	return math.floor(r / 4194304)
+end
+
 return {
 	benchmark = benchmark,
+	shardIndex = shardIndex,
 	assertResume = assertResume,
 	setTimeout = setTimeout,
 	setInterval = setInterval,

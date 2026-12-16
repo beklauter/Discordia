@@ -2,7 +2,7 @@
 
 A rebuild of [Discordia](https://github.com/SinisterRectus/Discordia), the Discord API library for Lua on [Luvit](https://luvit.io), based on its `sandbox` branch.
 
-Work in progress: bots can connect, cache guilds, answer messages and handle slash commands, buttons, select menus and modals without extra libraries. For a complete library, use Discordia 2.x.
+Work in progress: bots can connect, cache guilds, answer messages, handle slash commands, buttons, select menus and modals without extra libraries, and play audio in voice channels with Discord's end-to-end encryption. For a complete library, use Discordia 2.x.
 
 ```lua
 local discordia = require('discordia')
@@ -43,6 +43,30 @@ end)
 
 Messages that use Components V2 (containers, text displays, sections ...) get the `isComponentsV2` flag automatically.
 
+Voice (needs the `guildVoiceStates` intent, which is part of the default intents):
+
+```lua
+client:on('messageCreate', function(message)
+	if message.content == '!play' then
+		local channel = client:getChannel('VOICE_CHANNEL_ID')
+		local voice, err = channel:join()
+		if not voice then
+			return message:reply(err)
+		end
+		voice:playFFmpeg('song.mp3')
+		voice:close()
+	end
+end)
+```
+
+Voice needs three native libraries next to your bot or on the library path:
+
+- [libopus](https://opus-codec.org) as `opus.dll` or `libopus.so` / `libopus.dylib`
+- [libsodium](https://libsodium.org) as `sodium.dll` or `libsodium.so` / `libsodium.dylib`
+- [libdave](https://github.com/discord/libdave/releases), Discord's library for end-to-end encryption, as `dave.dll`, `libdave.dll` or `libdave.so` / `libdave.dylib`
+
+`playFFmpeg` also needs [FFmpeg](https://ffmpeg.org) on your `PATH`.
+
 ## Status
 
 - [x] REST client for every endpoint of the Discord API v10, generated from [discord-api-spec](https://github.com/discord/discord-api-spec)
@@ -64,7 +88,13 @@ Messages that use Components V2 (containers, text displays, sections ...) get th
   - `options` and `subcommand` for slash commands, `values` for select menus, `fields` for modals
   - `reply`, `defer`, `update`, `deferUpdate`, `showModal`, `autocomplete`, `editReply`, `deleteReply`, `followUp`
   - `client:setCommands` registers global or guild commands
-- [ ] Voice
+- [x] Voice
+  - voice gateway v8 with buffered resume and reconnects when heartbeats are not acknowledged
+  - end-to-end encryption with the DAVE protocol, which Discord requires since March 2026
+  - transport encryption with AES-256-GCM, or XChaCha20-Poly1305 when the server's hardware has no AES support
+  - `channel:join`, `client:getVoiceConnection`, `playFFmpeg`, `playPCM`, `pause`, `resume`, `stop`, `setBitrate`, `setComplexity`, `close`
+  - event: `voiceDisconnect`
+  - sending audio only, receiving is not supported yet
 
 ## Development
 

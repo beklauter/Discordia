@@ -1,6 +1,7 @@
 local Container = require('./Container')
 local class = require('../class')
 local constants = require('../constants')
+local helpers = require('../helpers')
 
 local User, get = class('User', Container)
 
@@ -17,11 +18,7 @@ function get:avatarURL()
 	if self.discriminator and self.discriminator ~= '0' then
 		index = tonumber(self.discriminator) % 5
 	else
-		local r = 0
-		for digit in self.id:gmatch('%d') do
-			r = (r * 10 + digit) % 25165824
-		end
-		index = math.floor(r / 4194304)
+		index = helpers.shardIndex(self.id, 6)
 	end
 	return string.format('%s/embed/avatars/%i.png', constants.CDN_URL, index)
 end

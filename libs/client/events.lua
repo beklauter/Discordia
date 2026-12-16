@@ -283,6 +283,20 @@ function events.MESSAGE_REACTION_REMOVE_EMOJI(d, client)
 	return client:emit('reactionRemoveEmoji', Reaction(d, client))
 end
 
+function events.VOICE_STATE_UPDATE(d, client)
+	local voice = client._voice[d.guild_id]
+	if voice and client._user and d.user_id == client._user.id then
+		return voice:_stateUpdate(d)
+	end
+end
+
+function events.VOICE_SERVER_UPDATE(d, client)
+	local voice = client._voice[d.guild_id]
+	if voice then
+		return voice:_serverUpdate(d)
+	end
+end
+
 function events.INTERACTION_CREATE(d, client)
 	return client:emit('interactionCreate', Interaction(d, client))
 end

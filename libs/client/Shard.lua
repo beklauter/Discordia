@@ -18,6 +18,7 @@ local DISPATCH = 0
 local HEARTBEAT = 1
 local IDENTIFY = 2
 local PRESENCE_UPDATE = 3
+local VOICE_STATE_UPDATE = 4
 local RESUME = 6
 local RECONNECT = 7
 local INVALID_SESSION = 9
@@ -240,6 +241,20 @@ function Shard:_updatePresence()
 	if conn and conn.ready then
 		return coroutine.wrap(self._send)(self, conn, PRESENCE_UPDATE, self._client:_presence())
 	end
+end
+
+function Shard:_updateVoice(guildId, channelId)
+	local conn = self._conn
+	if not conn or not conn.ready then
+		return false
+	end
+	self:_send(conn, VOICE_STATE_UPDATE, {
+		guild_id = guildId,
+		channel_id = channelId or json.null,
+		self_mute = false,
+		self_deaf = false,
+	})
+	return true
 end
 
 return Shard
