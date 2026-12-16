@@ -69,7 +69,7 @@ Voice needs three native libraries next to your bot or on the library path:
 
 ## Documentation
 
-The [documentation](docs/README.md) lists every class, property, method and event, with the [enums](docs/Enums.md) and every [REST endpoint](docs/API.md).
+The [documentation](docs/README.md) lists every class, property, method and event, with the [enums](docs/Enums.md) and every [REST endpoint](docs/API.md). It is also online with search at [discordia.brilliant-game.de/v3](https://discordia.brilliant-game.de/v3/), together with a short guide.
 
 `types/discordia.lua` describes the library for the [Lua Language Server](https://luals.github.io), which the Lua extension of VS Code and other editors use. It gives completion, docs on hover, typed event callbacks and warnings for typos like `message.contnet` or `client:on('messageCreated', ...)`. Add it to the `.luarc.json` of your bot:
 
