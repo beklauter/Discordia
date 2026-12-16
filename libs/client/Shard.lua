@@ -31,6 +31,15 @@ local HELLO                 = 10
 local HEARTBEAT_ACK         = 11
 local GUILD_SYNC            = 12
 
+local fatal = {
+	[4004] = 'Authentication failed',
+	[4010] = 'Invalid shard',
+	[4011] = 'Sharding required',
+	[4012] = 'Invalid API version',
+	[4013] = 'Invalid intents',
+	[4014] = 'Disallowed intents',
+}
+
 local ignore = {
 	['CALL_DELETE'] = true,
 	['CHANNEL_PINS_ACK'] = true,
@@ -86,6 +95,15 @@ end
 
 function Shard:handleDisconnect(url, path)
 	self._client:emit('shardDisconnect', self._id)
+	local code = self._close_code
+	self._close_code = nil
+	if fatal[code] then
+		return self:error('Cannot reconnect: %s', fatal[code])
+	elseif code == 4007 or code == 4009 then
+		self._session_id = nil
+	end
+	self._gateway_url = self._gateway_url or url
+	url = self._session_id and self._resume_url or self._gateway_url
 	if self._reconnect then
 		self:info('Reconnecting...')
 		return self:connect(url, path)
@@ -212,11 +230,9 @@ function Shard:identify()
 	return self:_send(IDENTIFY, {
 		token = client._token,
 		properties = {
-			['$os'] = jit.os,
-			['$browser'] = 'Discordia',
-			['$device'] = 'Discordia',
-			['$referrer'] = '',
-			['$referring_domain'] = '',
+			os = jit.os,
+			browser = 'Discordia',
+			device = 'Discordia',
 		},
 		compress = options.compress,
 		large_threshold = options.largeThreshold,

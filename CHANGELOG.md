@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+- Updated the HTTP API and gateway to Discord API v10
+	- Audit log reasons are sent as the `X-Audit-Log-Reason` header
+	- `Guild:banUser` sends `delete_message_seconds` in the request body
+	- Attached files are sent as `files[n]`
+	- `Message:setEmbed` and `Message:update` send `embeds`
+	- Permissions are sent as exact strings
+	- New permission overwrites are sent with a numeric type
+	- Identify properties use `os`, `browser`, and `device`
+- Added `permission` enumerations: `setVoiceChannelStatus`, `sendPolls`, `useExternalApps`, `pinMessages`, `bypassSlowmode`
+- Added `gatewayIntent` enumerations: `guildMessagePolls`, `directMessagePolls`
+- Added `messageFlag` enumerations: `hasSnapshot`, `isComponentsV2`
+- Added `messageType` enumerations: `incidentAlertModeEnabled`, `incidentAlertModeDisabled`, `incidentReportRaid`, `incidentReportFalseAlarm`, `purchaseNotification`, `pollResult`
+- Added silent handlers for gateway events that are not supported yet (soundboard, polls, entitlements, subscriptions, voice channel status and effects, `MESSAGE_REACTION_REMOVE_EMOJI`, `RATE_LIMITED`, `CHANNEL_INFO`)
+- Added `tests/run.lua`, which runs without a login or network
+- Fixed HTTP 429 handling waiting `retry_after` milliseconds instead of seconds
+- Fixed shards resuming on the initial gateway URL instead of `resume_gateway_url`
+- Fixed shards reconnecting forever after fatal close codes (4004, 4010 to 4014)
+- Fixed shards trying to resume after close codes 4007 and 4009
+- Fixed a possible error when `READY` has no private channels, relationships, or presences
+
 ## 2.13.1
 - Fixed a bug causing invalid voice gateway sessions
 

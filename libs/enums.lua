@@ -106,6 +106,12 @@ enums.messageType = enum {
 	-- unused                      = 30,
 	stageTopic                     = 31,
 	applicationPremiumSubscription = 32,
+	incidentAlertModeEnabled       = 36,
+	incidentAlertModeDisabled      = 37,
+	incidentReportRaid             = 38,
+	incidentReportFalseAlarm       = 39,
+	purchaseNotification           = 44,
+	pollResult                     = 46,
 }
 
 enums.relationshipType = enum {
@@ -216,6 +222,11 @@ enums.permission = enum {
 	createEvents          = flag(44),
 	useExternalSounds     = flag(45),
 	sendVoiceMessages     = flag(46),
+	setVoiceChannelStatus = flag(48),
+	sendPolls             = flag(49),
+	useExternalApps       = flag(50),
+	pinMessages           = flag(51),
+	bypassSlowmode        = flag(52),
 }
 
 enums.messageFlag = enum {
@@ -233,6 +244,8 @@ enums.messageFlag = enum {
 	-- unused                  = flag(11),
 	suppressNotification       = flag(12),
 	isVoiceMessage             = flag(13),
+	hasSnapshot                = flag(14),
+	isComponentsV2             = flag(15),
 }
 
 enums.gatewayIntent = enum {
@@ -258,6 +271,8 @@ enums.gatewayIntent = enum {
 	-- unused             = flag(19),
 	autoModConfiguration  = flag(20),
 	autoModExecution      = flag(21),
+	guildMessagePolls     = flag(24),
+	directMessagePolls    = flag(25),
 }
 
 enums.actionType = enum {

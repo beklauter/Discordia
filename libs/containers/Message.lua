@@ -212,7 +212,7 @@ end
 (ie: you cannot change the embed of messages sent by other users).
 ]=]
 function Message:setEmbed(embed)
-	return self:_modify({embed = embed or null})
+	return self:_modify({embeds = embed and {embed} or null})
 end
 
 --[=[
@@ -263,8 +263,7 @@ sent by other users).
 function Message:update(data)
 	return self:_modify({
 		content = data.content or null,
-		embed = data.embed or null,
-		embeds = data.embeds or null,
+		embeds = data.embeds or data.embed and {data.embed} or null,
 		allowed_mentions = {
 			parse = {'users', 'roles', 'everyone'},
 			replied_user = not not self._reply_target,

@@ -55,6 +55,7 @@ local function getPermissions(self)
 end
 
 local function setPermissions(self, allow, deny)
+	allow, deny = Resolver.permissions(allow), Resolver.permissions(deny)
 	local data, err = self.client._api:editChannelPermissions(self._parent._id, self._id, {
 		allow = allow, deny = deny, type = self._type
 	})

@@ -52,6 +52,7 @@ function EventHandler.READY(d, client, shard)
 	shard:emit('READY')
 
 	shard._session_id = d.session_id
+	shard._resume_url = d.resume_gateway_url
 	client._user = client._users:_insert(d.user)
 
 	local guilds = client._guilds
@@ -59,7 +60,7 @@ function EventHandler.READY(d, client, shard)
 	local private_channels = client._private_channels
 	local relationships = client._relationships
 
-	for _, channel in ipairs(d.private_channels) do
+	for _, channel in ipairs(d.private_channels or {}) do
 		if channel.type == channelType.private then
 			private_channels:_insert(channel)
 		elseif channel.type == channelType.group then
@@ -90,9 +91,9 @@ function EventHandler.READY(d, client, shard)
 		end
 	end
 
-	relationships:_load(d.relationships)
+	relationships:_load(d.relationships or {})
 
-	for _, presence in ipairs(d.presences) do
+	for _, presence in ipairs(d.presences or {}) do
 		local relationship = relationships:get(presence.user.id)
 		if relationship then
 			relationship:_loadPresence(presence)
@@ -597,6 +598,30 @@ function EventHandler.STAGE_INSTANCE_DELETE(d, client)
 end
 
 function EventHandler.GUILD_AUDIT_LOG_ENTRY_CREATE(d, client)
+end
+
+for _, k in ipairs({
+	'CHANNEL_INFO',
+	'ENTITLEMENT_CREATE',
+	'ENTITLEMENT_UPDATE',
+	'ENTITLEMENT_DELETE',
+	'GUILD_SOUNDBOARD_SOUND_CREATE',
+	'GUILD_SOUNDBOARD_SOUND_UPDATE',
+	'GUILD_SOUNDBOARD_SOUND_DELETE',
+	'GUILD_SOUNDBOARD_SOUNDS_UPDATE',
+	'MESSAGE_POLL_VOTE_ADD',
+	'MESSAGE_POLL_VOTE_REMOVE',
+	'MESSAGE_REACTION_REMOVE_EMOJI',
+	'RATE_LIMITED',
+	'SOUNDBOARD_SOUNDS',
+	'SUBSCRIPTION_CREATE',
+	'SUBSCRIPTION_UPDATE',
+	'SUBSCRIPTION_DELETE',
+	'VOICE_CHANNEL_EFFECT_SEND',
+	'VOICE_CHANNEL_START_TIME_UPDATE',
+	'VOICE_CHANNEL_STATUS_UPDATE',
+}) do
+	EventHandler[k] = function() end
 end
 
 return EventHandler

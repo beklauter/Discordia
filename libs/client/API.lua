@@ -17,7 +17,6 @@ local running = coroutine.running
 local API_VERSION = constants.API_VERSION
 local BASE_URL = "https://discord.com/api/" .. 'v' .. API_VERSION
 local JSON = 'application/json'
-local PRECISION = 'millisecond'
 local MULTIPART = 'multipart/form-data;boundary='
 local USER_AGENT = f('DiscordBot (%s, %s)', package.homepage, package.version)
 
@@ -87,7 +86,7 @@ local function attachFiles(payload, files)
 	}
 	for i, v in ipairs(files) do
 		insert(ret, '--' .. boundary)
-		insert(ret, f('Content-Disposition:form-data;name="file%i";filename=%q', i, v[1]))
+		insert(ret, f('Content-Disposition:form-data;name="files[%i]";filename=%q', i - 1, v[1]))
 		insert(ret, 'Content-Type:application/octet-stream\r\n')
 		insert(ret, v[2])
 	end
@@ -156,24 +155,24 @@ function API:request(method, endpoint, payload, query, files, sticker)
 
 	local url = BASE_URL .. endpoint
 
-	if query and next(query) then
-		local buf = {url}
-		for k, v in pairs(query) do
-			insert(buf, #buf == 1 and '?' or '&')
-			insert(buf, urlencode(k))
-			insert(buf, '=')
-			insert(buf, urlencode(v))
-		end
-		url = concat(buf)
-	end
-
 	local req = {
 		{'User-Agent', USER_AGENT},
 		{'Authorization', self._token},
 	}
 
-	if API_VERSION < 8 then
-		insert(req, {'X-RateLimit-Precision', PRECISION})
+	if query and next(query) then
+		local buf = {url}
+		for k, v in pairs(query) do
+			if k == 'reason' then
+				insert(req, {'X-Audit-Log-Reason', urlencode(v)})
+			else
+				insert(buf, #buf == 1 and '?' or '&')
+				insert(buf, urlencode(k))
+				insert(buf, '=')
+				insert(buf, urlencode(v))
+			end
+		end
+		url = concat(buf)
 	end
 
 	if payloadRequired[method] then
@@ -241,7 +240,7 @@ function API:commit(method, url, req, payload, retries)
 
 			local retry
 			if res.code == 429 then -- TODO: global ratelimiting
-				delay = data.retry_after
+				delay = data.retry_after * 1000
 				retry = retries < options.maxRetries
 			elseif res.code == 502 then
 				delay = delay + random(2000)
@@ -339,9 +338,9 @@ function API:deleteAllReactions(channel_id, message_id) -- Message:clearReaction
 	return self:request("DELETE", endpoint)
 end
 
-function API:editMessage(channel_id, message_id, payload) -- Message:_modify
+function API:editMessage(channel_id, message_id, payload, files) -- Message:_modify
 	local endpoint = f(endpoints.CHANNEL_MESSAGE, channel_id, message_id)
-	return self:request("PATCH", endpoint, payload)
+	return self:request("PATCH", endpoint, payload, nil, files)
 end
 
 function API:deleteMessage(channel_id, message_id) -- Message:delete
@@ -546,7 +545,8 @@ end
 
 function API:createGuildBan(guild_id, user_id, query) -- Guild:banUser
 	local endpoint = f(endpoints.GUILD_BAN, guild_id, user_id)
-	return self:request("PUT", endpoint, nil, query)
+	local seconds = query and query.delete_message_seconds
+	return self:request("PUT", endpoint, {delete_message_seconds = seconds}, query and {reason = query.reason})
 end
 
 function API:removeGuildBan(guild_id, user_id, query) -- Guild:unbanUser / Ban:delete

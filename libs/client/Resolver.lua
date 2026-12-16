@@ -162,9 +162,10 @@ end
 
 function Resolver.permissions(obj)
 	if isInstance(obj, classes.Permissions) then
-		return obj.value
+		obj = obj.value
 	end
-	return tonumber(obj)
+	obj = tonumber(obj)
+	return obj and format('%d', obj)
 end
 
 function Resolver.permission(obj)

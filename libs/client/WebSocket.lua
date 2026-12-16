@@ -91,6 +91,7 @@ function WebSocket:parseMessage(message)
 		local code, i = ('>H'):unpack(payload)
 		local msg = #payload > i and payload:sub(i) or 'Connection closed'
 		self:warning('%i - %s', code, msg)
+		self._close_code = code
 		return nil
 
 	end
