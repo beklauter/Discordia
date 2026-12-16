@@ -36,5 +36,6 @@ return {
 		"!test*",
 		"!tools*",
 		"!docs*",
+		"!examples*",
 	},
 }

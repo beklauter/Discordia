@@ -14,6 +14,7 @@ require('./test-more-events')
 require('./test-methods')
 require('./test-interactions')
 require('./test-basics')
+require('./test-examples')
 require('./test-voice')
 require('./test-docs')
 
