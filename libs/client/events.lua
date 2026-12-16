@@ -1,0 +1,214 @@
+local Channel = require('../containers/Channel')
+local Guild = require('../containers/Guild')
+local Member = require('../containers/Member')
+local Message = require('../containers/Message')
+local Role = require('../containers/Role')
+local helpers = require('../helpers')
+
+local GUILD_TIMEOUT = 15000
+
+local function cache(store, group, obj)
+	local objects = store[group]
+	if not objects then
+		objects = {}
+		store[group] = objects
+	end
+	objects[obj.id] = obj
+	return obj
+end
+
+local function uncache(store, group, id)
+	local objects = store[group]
+	if not objects then return end
+	local obj = objects[id]
+	objects[id] = nil
+	return obj
+end
+
+local function merge(old, data)
+	if old then
+		for k, v in pairs(old._data) do
+			if data[k] == nil then
+				data[k] = v
+			end
+		end
+	end
+	return data
+end
+
+local function newChannel(client, data)
+	local group = data.guild_id or '@me'
+	client._channelGroups[data.id] = group
+	return cache(client._channels, group, Channel(data, client))
+end
+
+local function deleteChannel(client, data)
+	local group = client._channelGroups[data.id]
+	client._channelGroups[data.id] = nil
+	return group and uncache(client._channels, group, data.id) or Channel(data, client)
+end
+
+local function newRole(client, data)
+	return cache(client._roles, data.guild_id, Role(data, client))
+end
+
+local function newMember(client, data)
+	return cache(client._members, data.guild_id, Member(data, client))
+end
+
+local function newGuild(client, data)
+	local id = data.id
+	for _, key in ipairs({'channels', 'threads'}) do
+		for _, v in ipairs(data[key] or {}) do
+			v.guild_id = id
+			newChannel(client, v)
+		end
+		data[key] = nil
+	end
+	for _, v in ipairs(data.roles or {}) do
+		v.guild_id = id
+		newRole(client, v)
+	end
+	for _, v in ipairs(data.members or {}) do
+		v.guild_id = id
+		newMember(client, v)
+	end
+	data.roles, data.members, data.presences, data.voice_states = nil, nil, nil, nil
+	local guild = Guild(merge(client._guilds[id], data), client)
+	client._guilds[id] = guild
+	return guild
+end
+
+local function deleteGuild(client, data)
+	local id = data.id
+	local guild = client._guilds[id] or Guild(data, client)
+	for channelId in pairs(client._channels[id] or {}) do
+		client._channelGroups[channelId] = nil
+	end
+	client._guilds[id], client._channels[id], client._roles[id], client._members[id] = nil, nil, nil, nil
+	return guild
+end
+
+local function checkReady(client, shard)
+	if next(shard._pending) then return end
+	shard._loaded = true
+	if client._ready then return end
+	for _, other in pairs(client._shards) do
+		if not other._loaded then return end
+	end
+	client._ready = true
+	return client:emit('ready')
+end
+
+local events = {}
+
+function events.READY(d, client, shard)
+	client._user = client:_newUser(d.user)
+	local pending = {}
+	for _, guild in ipairs(d.guilds) do
+		pending[guild.id] = true
+	end
+	shard._pending = pending
+	helpers.setTimeout(GUILD_TIMEOUT, function()
+		if shard._pending ~= pending or not next(pending) then return end
+		for id in pairs(pending) do
+			pending[id] = nil
+		end
+		return checkReady(client, shard)
+	end):unref()
+	return checkReady(client, shard)
+end
+
+function events.USER_UPDATE(d, client)
+	client._user = client:_newUser(d)
+	return client:emit('userUpdate', client._user)
+end
+
+function events.GUILD_CREATE(d, client, shard)
+	local guild = newGuild(client, d)
+	local pending = shard._pending
+	if pending and pending[d.id] then
+		pending[d.id] = nil
+		client:emit('guildAvailable', guild)
+		return checkReady(client, shard)
+	end
+	return client:emit('guildCreate', guild)
+end
+
+function events.GUILD_UPDATE(d, client)
+	return client:emit('guildUpdate', newGuild(client, d))
+end
+
+function events.GUILD_DELETE(d, client)
+	if d.unavailable then
+		return client:emit('guildUnavailable', client._guilds[d.id] or Guild(d, client))
+	end
+	return client:emit('guildDelete', deleteGuild(client, d))
+end
+
+function events.CHANNEL_CREATE(d, client)
+	return client:emit('channelCreate', newChannel(client, d))
+end
+
+function events.CHANNEL_UPDATE(d, client)
+	return client:emit('channelUpdate', newChannel(client, d))
+end
+
+function events.CHANNEL_DELETE(d, client)
+	return client:emit('channelDelete', deleteChannel(client, d))
+end
+
+function events.THREAD_CREATE(d, client)
+	return client:emit('threadCreate', newChannel(client, d))
+end
+
+function events.THREAD_UPDATE(d, client)
+	return client:emit('threadUpdate', newChannel(client, d))
+end
+
+function events.THREAD_DELETE(d, client)
+	return client:emit('threadDelete', deleteChannel(client, d))
+end
+
+function events.GUILD_ROLE_CREATE(d, client)
+	d.role.guild_id = d.guild_id
+	return client:emit('roleCreate', newRole(client, d.role))
+end
+
+function events.GUILD_ROLE_UPDATE(d, client)
+	d.role.guild_id = d.guild_id
+	return client:emit('roleUpdate', newRole(client, d.role))
+end
+
+function events.GUILD_ROLE_DELETE(d, client)
+	local role = uncache(client._roles, d.guild_id, d.role_id) or Role({id = d.role_id, guild_id = d.guild_id}, client)
+	return client:emit('roleDelete', role)
+end
+
+function events.GUILD_MEMBER_ADD(d, client)
+	return client:emit('memberJoin', newMember(client, d))
+end
+
+function events.GUILD_MEMBER_UPDATE(d, client)
+	local members = client._members[d.guild_id]
+	return client:emit('memberUpdate', newMember(client, merge(members and members[d.user.id], d)))
+end
+
+function events.GUILD_MEMBER_REMOVE(d, client)
+	local member = uncache(client._members, d.guild_id, d.user.id) or Member(d, client)
+	return client:emit('memberLeave', member)
+end
+
+function events.MESSAGE_CREATE(d, client)
+	return client:emit('messageCreate', Message(d, client))
+end
+
+function events.MESSAGE_UPDATE(d, client)
+	return client:emit('messageUpdate', Message(d, client))
+end
+
+function events.MESSAGE_DELETE(d, client)
+	return client:emit('messageDelete', Message(d, client))
+end
+
+return events

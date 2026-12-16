@@ -104,14 +104,14 @@ coroutine.wrap(function()
 	assertEqual(last(b).d.shard[1], 1)
 	assertTrue(client._identifyTimes[0] - now() > 4900)
 
-	b.push(0, {session_id = 'def', resume_gateway_url = 'wss://resume.discord.gg'}, 'READY', 1)
+	b.push(0, {session_id = 'def', resume_gateway_url = 'wss://resume.discord.gg', user = {id = '9'}, guilds = {}}, 'READY', 1)
 	b.push(9, false)
 	assertEqual(b.closeCode, 4000)
 	assertNil(client._shards[1]._session)
 	assertEqual(#connections, 3)
 	assertEqual(connections[3].options.host, 'gateway.discord.gg')
 
-	a.push(0, {session_id = 'abc', resume_gateway_url = 'wss://resume.discord.gg'}, 'READY', 1)
+	a.push(0, {session_id = 'abc', resume_gateway_url = 'wss://resume.discord.gg', user = {id = '9'}, guilds = {}}, 'READY', 1)
 	assertEqual(lastEvent('shardReady')[2], 0)
 	assertEqual(lastEvent('dispatch')[2], 'READY')
 

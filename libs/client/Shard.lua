@@ -171,7 +171,7 @@ function Shard:_handle(conn, payload)
 			self:log('info', 'Resumed')
 			self._client:emit('shardResumed', self._id)
 		end
-		return self._client:emit('dispatch', t, d, self._id)
+		return self._client:_dispatch(t, d, self)
 
 	elseif op == HELLO then
 		local interval = d.heartbeat_interval

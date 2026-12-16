@@ -8,6 +8,13 @@ local helpers = require('../helpers')
 
 local API = require('./API')
 local Shard = require('./Shard')
+local events = require('./events')
+local Channel = require('../containers/Channel')
+local Guild = require('../containers/Guild')
+local Member = require('../containers/Member')
+local Message = require('../containers/Message')
+local User = require('../containers/User')
+local Iterable = require('../utils/Iterable')
 local Logger = require('../utils/Logger')
 local Emitter = require('../utils/Emitter')
 
@@ -26,7 +33,7 @@ for k, v in pairs(enums.gatewayIntent) do
 	end
 end
 
-local Client = class('Client', Emitter)
+local Client, get = class('Client', Emitter)
 
 local defaultOptions = {
 	tokenPrefix = {'Bot ', checkStringStrict},
@@ -45,6 +52,12 @@ function Client:__init(options)
 	self._shardCount = options.shardCount
 	self._shards = {}
 	self._identifyTimes = {}
+	self._users = setmetatable({}, {__mode = 'v'})
+	self._guilds = {}
+	self._channels = {}
+	self._channelGroups = {}
+	self._roles = {}
+	self._members = {}
 end
 
 function Client:run(token)
@@ -95,6 +108,81 @@ function Client:_waitIdentify(id)
 	local t = math.max(now(), self._identifyTimes[key] or 0)
 	self._identifyTimes[key] = t + IDENTIFY_DELAY
 	return sleepUntil(t)
+end
+
+function Client:_dispatch(t, d, shard)
+	self:emit('dispatch', t, d, shard._id)
+	local handler = events[t]
+	if handler then
+		return handler(d, self, shard)
+	end
+end
+
+function Client:_newUser(data)
+	local user = User(data, self)
+	self._users[user.id] = user
+	return user
+end
+
+function Client:_message(data, err)
+	if data then
+		return Message(data, self)
+	end
+	return nil, err
+end
+
+function Client:_done(data, err)
+	if data then
+		return true
+	end
+	return false, err
+end
+
+local function fetch(client, constructor, data, err)
+	if data then
+		return constructor(data, client)
+	end
+	return nil, err
+end
+
+function get:user()
+	return self._user
+end
+
+function Client:getGuild(id)
+	local guild = self._guilds[id]
+	if guild then return guild end
+	return fetch(self, Guild, self._api:getGuild(id))
+end
+
+function Client:getGuilds()
+	local arr = {}
+	for _, guild in pairs(self._guilds) do
+		table.insert(arr, guild)
+	end
+	return Iterable(arr, 'id')
+end
+
+function Client:getChannel(id)
+	local group = self._channelGroups[id]
+	if group then return self._channels[group][id] end
+	return fetch(self, Channel, self._api:getChannel(id))
+end
+
+function Client:getUser(id)
+	local user = self._users[id]
+	if user then return user end
+	return fetch(self, User, self._api:getUser(id))
+end
+
+function Client:getMember(guildId, userId)
+	local members = self._members[guildId]
+	local member = members and members[userId]
+	if member then return member end
+	local data, err = self._api:getGuildMember(guildId, userId)
+	if not data then return nil, err end
+	data.guild_id = guildId
+	return Member(data, self)
 end
 
 function Client:log(...)

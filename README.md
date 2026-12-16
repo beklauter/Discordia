@@ -2,7 +2,22 @@
 
 A rebuild of [Discordia](https://github.com/SinisterRectus/Discordia), the Discord API library for Lua on [Luvit](https://luvit.io), based on its `sandbox` branch.
 
-Work in progress: bots can connect and receive raw gateway events, but there are no objects or cache yet. For a working library, use Discordia 2.x.
+Work in progress: bots can connect, cache guilds and answer messages. For a complete library, use Discordia 2.x.
+
+```lua
+local discordia = require('discordia')
+local client = discordia.Client({
+	gatewayIntents = discordia.enums.gatewayIntent.guilds + discordia.enums.gatewayIntent.guildMessages + discordia.enums.gatewayIntent.messageContent,
+})
+
+client:on('messageCreate', function(message)
+	if message.content == '!ping' then
+		message:reply('Pong!')
+	end
+end)
+
+client:run('BOT_TOKEN')
+```
 
 ## Status
 
@@ -13,8 +28,11 @@ Work in progress: bots can connect and receive raw gateway events, but there are
   - shards with Discord's identify concurrency, resuming on `resume_gateway_url`
   - reconnects when heartbeats are not acknowledged, stops on fatal close codes
   - events: `shardReady`, `shardResumed`, `shardDisconnect`, and `dispatch` with every raw gateway event
-- [ ] Objects and cache
-- [ ] Interactions and components
+- [x] Objects and cache
+  - static objects: an object never changes after it is created, every update creates a new one
+  - the cache is filled by gateway events only; `get` methods fall back to REST and do not cache the result
+  - users, guilds, channels and threads, roles, members, messages
+- [ ] Interactions and components: slash commands, buttons, select menus and modals built in, no extra library
 - [ ] Voice
 
 ## Development
