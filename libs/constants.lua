@@ -14,4 +14,6 @@ return {
 	JSON_CONTENT_TYPE = 'application/json',
 	USER_AGENT = ('DiscordBot (%s, %s)'):format(package.homepage, package.version),
 	API_BASE_URL = 'https://discord.com/api/v10',
+	GATEWAY_PATH = '/?v=10&encoding=json',
+	IDENTIFY_DELAY = 5000,
 }

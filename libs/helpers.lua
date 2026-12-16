@@ -92,6 +92,18 @@ local function sleep(ms)
 	return coroutine.yield()
 end
 
+local function now()
+	uv.update_time()
+	return uv.now()
+end
+
+local function sleepUntil(time)
+	local ms = math.ceil(time - now())
+	if ms > 0 then
+		return sleep(ms)
+	end
+end
+
 return {
 	benchmark = benchmark,
 	assertResume = assertResume,
@@ -99,4 +111,6 @@ return {
 	setInterval = setInterval,
 	clearTimer = clearTimer,
 	sleep = sleep,
+	now = now,
+	sleepUntil = sleepUntil,
 }

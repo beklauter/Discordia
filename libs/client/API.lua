@@ -1,6 +1,5 @@
 local json = require('json')
 local http = require('coro-http')
-local uv = require('uv')
 local class = require('../class')
 local constants = require('../constants')
 local helpers = require('../helpers')
@@ -9,6 +8,7 @@ local Mutex = require('../utils/Mutex')
 local f = string.format
 local insert, concat = table.insert, table.concat
 local max, ceil, random = math.max, math.ceil, math.random
+local now, sleepUntil = helpers.now, helpers.sleepUntil
 
 local API_BASE_URL = constants.API_BASE_URL
 local JSON_CONTENT_TYPE = constants.JSON_CONTENT_TYPE
@@ -119,22 +119,10 @@ local function errorMessage(data, msg)
 	return concat(ret, '\n\t')
 end
 
-local function now()
-	uv.update_time()
-	return uv.now()
-end
-
 local function limit(bucket, remaining, reset)
 	bucket.remaining, bucket.reset = remaining, reset
 	if remaining == 0 then
 		helpers.setTimeout(max(0, ceil(reset - now())), function() return bucket end)
-	end
-end
-
-local function sleepUntil(time)
-	local ms = ceil(time - now())
-	if ms > 0 then
-		return helpers.sleep(ms)
 	end
 end
 

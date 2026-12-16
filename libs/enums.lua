@@ -74,6 +74,30 @@ enum 'logLevel' {
 	debug    = 5,
 }
 
+enum 'gatewayIntent' {
+	guilds                      = 0x0000001,
+	guildMembers                = 0x0000002,
+	guildModeration             = 0x0000004,
+	guildExpressions            = 0x0000008,
+	guildIntegrations           = 0x0000010,
+	guildWebhooks               = 0x0000020,
+	guildInvites                = 0x0000040,
+	guildVoiceStates            = 0x0000080,
+	guildPresences              = 0x0000100,
+	guildMessages               = 0x0000200,
+	guildMessageReactions       = 0x0000400,
+	guildMessageTyping          = 0x0000800,
+	directMessages              = 0x0001000,
+	directMessageReactions      = 0x0002000,
+	directMessageTyping         = 0x0004000,
+	messageContent              = 0x0008000,
+	guildScheduledEvents        = 0x0010000,
+	autoModerationConfiguration = 0x0100000,
+	autoModerationExecution     = 0x0200000,
+	guildMessagePolls           = 0x1000000,
+	directMessagePolls          = 0x2000000,
+}
+
 ---- begin generated code ----
 
 enum "actionType" {
