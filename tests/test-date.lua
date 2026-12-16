@@ -27,35 +27,35 @@ do -- test no usec
 	local d = Date(t)
 	assertEqual(select(1, d:toParts()), t)
 	assertEqual(select(2, d:toParts()), 0)
-	assertEqual(d:toISO(), '2020-03-13T20:54:46')
+	assertEqual(d:toISO(), '2020-03-13T20:54:46Z')
 end
 
 do -- test large usec
 	local d = Date(t, 100000)
 	assertEqual(select(1, d:toParts()), t)
 	assertEqual(select(2, d:toParts()), 100000)
-	assertEqual(d:toISO(), '2020-03-13T20:54:46.100000')
+	assertEqual(d:toISO(), '2020-03-13T20:54:46.100000Z')
 end
 
 do -- test small usec
 	local d = Date(t, 1)
 	assertEqual(select(1, d:toParts()), t)
 	assertEqual(select(2, d:toParts()), 1)
-	assertEqual(d:toISO(), '2020-03-13T20:54:46.000001')
+	assertEqual(d:toISO(), '2020-03-13T20:54:46.000001Z')
 end
 
 do -- test usec overflow
 	local d = Date(t, 1234567)
 	assertEqual(select(1, d:toParts()), t + 1)
 	assertEqual(select(2, d:toParts()), 234567)
-	assertEqual(d:toISO(), '2020-03-13T20:54:47.234567')
+	assertEqual(d:toISO(), '2020-03-13T20:54:47.234567Z')
 end
 
 do -- test perfect usec overflow
 	local d = Date(t, 1000000)
 	assertEqual(select(1, d:toParts()), t + 1)
 	assertEqual(select(2, d:toParts()), 0)
-	assertEqual(d:toISO(), '2020-03-13T20:54:47')
+	assertEqual(d:toISO(), '2020-03-13T20:54:47Z')
 end
 
 assertEqual(Date.fromISO('2020'), Date.fromTableUTC {

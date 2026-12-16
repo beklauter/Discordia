@@ -83,6 +83,10 @@ local function generateEndpoints()
 				if body then
 					insert(args, 'body')
 					insert(options, '\tbody = body,')
+					local t = schema and schema.type
+					if t == 'array' or type(t) == 'table' and t[1] == 'array' then
+						insert(options, '\tarray = true,')
+					end
 					if content['multipart/form-data'] and not content['application/json'] then
 						insert(options, '\tform = true,')
 					elseif content['multipart/form-data'] then

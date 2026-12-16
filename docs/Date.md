@@ -69,7 +69,7 @@ Returns [Date](Date.md)
 
 ### Date:toISO()
 
-Returns the date as an ISO 8601 timestamp in UTC.
+Returns the date as an ISO 8601 timestamp in UTC, like `2026-01-01T12:00:00Z`. Discord accepts it for embed timestamps and other dates.
 
 Returns string
 

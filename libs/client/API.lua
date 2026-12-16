@@ -89,6 +89,9 @@ local function encodeBody(options)
 		end
 		return encodeMultipart(parts)
 	elseif body ~= nil then
+		if next(body) == nil and not options.array then
+			return '{}', JSON_CONTENT_TYPE
+		end
 		return json.encode(body), JSON_CONTENT_TYPE
 	elseif JSON_BODY[options.method] then
 		return '{}', JSON_CONTENT_TYPE
@@ -326,6 +329,7 @@ function API:bulkSetApplicationCommands(application_id, body, reason) return sel
 	route = "/applications/{application_id}/commands",
 	params = {application_id},
 	body = body,
+	array = true,
 	reason = reason,
 } end
 
@@ -440,6 +444,7 @@ function API:bulkSetGuildApplicationCommands(application_id, guild_id, body, rea
 	route = "/applications/{application_id}/guilds/{guild_id}/commands",
 	params = {application_id, guild_id},
 	body = body,
+	array = true,
 	reason = reason,
 } end
 
@@ -495,6 +500,7 @@ function API:updateApplicationRoleConnectionsMetadata(application_id, body, reas
 	route = "/applications/{application_id}/role-connections/metadata",
 	params = {application_id},
 	body = body,
+	array = true,
 	reason = reason,
 } end
 
@@ -988,6 +994,7 @@ function API:bulkUpdateGuildChannels(guild_id, body, reason) return self:request
 	route = "/guilds/{guild_id}/channels",
 	params = {guild_id},
 	body = body,
+	array = true,
 	reason = reason,
 } end
 
@@ -1218,6 +1225,7 @@ function API:bulkUpdateGuildRoles(guild_id, body, reason) return self:request {
 	route = "/guilds/{guild_id}/roles",
 	params = {guild_id},
 	body = body,
+	array = true,
 	reason = reason,
 } end
 
@@ -1660,6 +1668,7 @@ function API:bulkUpdateLobbyMembers(lobby_id, body, reason) return self:request 
 	route = "/lobbies/{lobby_id}/members/bulk",
 	params = {lobby_id},
 	body = body,
+	array = true,
 	reason = reason,
 } end
 

@@ -141,13 +141,13 @@ function Client:log(level, message, ...) end
 
 ---Emitted when a new audit log entry is added. Needs the View Audit Log permission.
 ---@param event "auditLogEntryCreate"
----@param callback fun(entry: discordia.AuditLogEntry)
+---@param callback fun(entry: discordia.AuditLogEntry): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a new audit log entry is added. Needs the View Audit Log permission.
 ---@param event "auditLogEntryCreate"
----@param callback fun(entry: discordia.AuditLogEntry)
+---@param callback fun(entry: discordia.AuditLogEntry): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -161,13 +161,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when an auto moderation rule acts. Needs the `autoModerationExecution` intent.
 ---@param event "autoModerationActionExecution"
----@param callback fun(execution: discordia.AutoModerationExecution)
+---@param callback fun(execution: discordia.AutoModerationExecution): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when an auto moderation rule acts. Needs the `autoModerationExecution` intent.
 ---@param event "autoModerationActionExecution"
----@param callback fun(execution: discordia.AutoModerationExecution)
+---@param callback fun(execution: discordia.AutoModerationExecution): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -181,13 +181,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when an auto moderation rule is created. Needs the `autoModerationConfiguration` intent.
 ---@param event "autoModerationRuleCreate"
----@param callback fun(rule: discordia.AutoModerationRule)
+---@param callback fun(rule: discordia.AutoModerationRule): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when an auto moderation rule is created. Needs the `autoModerationConfiguration` intent.
 ---@param event "autoModerationRuleCreate"
----@param callback fun(rule: discordia.AutoModerationRule)
+---@param callback fun(rule: discordia.AutoModerationRule): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -201,13 +201,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when an auto moderation rule is deleted.
 ---@param event "autoModerationRuleDelete"
----@param callback fun(rule: discordia.AutoModerationRule)
+---@param callback fun(rule: discordia.AutoModerationRule): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when an auto moderation rule is deleted.
 ---@param event "autoModerationRuleDelete"
----@param callback fun(rule: discordia.AutoModerationRule)
+---@param callback fun(rule: discordia.AutoModerationRule): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -221,13 +221,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when an auto moderation rule changes.
 ---@param event "autoModerationRuleUpdate"
----@param callback fun(rule: discordia.AutoModerationRule)
+---@param callback fun(rule: discordia.AutoModerationRule): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when an auto moderation rule changes.
 ---@param event "autoModerationRuleUpdate"
----@param callback fun(rule: discordia.AutoModerationRule)
+---@param callback fun(rule: discordia.AutoModerationRule): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -241,13 +241,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a channel is created.
 ---@param event "channelCreate"
----@param callback fun(channel: discordia.Channel)
+---@param callback fun(channel: discordia.Channel): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a channel is created.
 ---@param event "channelCreate"
----@param callback fun(channel: discordia.Channel)
+---@param callback fun(channel: discordia.Channel): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -261,13 +261,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a channel is deleted.
 ---@param event "channelDelete"
----@param callback fun(channel: discordia.Channel)
+---@param callback fun(channel: discordia.Channel): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a channel is deleted.
 ---@param event "channelDelete"
----@param callback fun(channel: discordia.Channel)
+---@param callback fun(channel: discordia.Channel): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -281,13 +281,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted with the status and start time of a guild's voice channels, after `guild:requestChannelInfo`.
 ---@param event "channelInfo"
----@param callback fun(guildId: string, channels: table[])
+---@param callback fun(guildId: string, channels: table[]): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted with the status and start time of a guild's voice channels, after `guild:requestChannelInfo`.
 ---@param event "channelInfo"
----@param callback fun(guildId: string, channels: table[])
+---@param callback fun(guildId: string, channels: table[]): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -302,13 +302,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a channel changes.
 ---@param event "channelUpdate"
----@param callback fun(channel: discordia.Channel)
+---@param callback fun(channel: discordia.Channel): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a channel changes.
 ---@param event "channelUpdate"
----@param callback fun(channel: discordia.Channel)
+---@param callback fun(channel: discordia.Channel): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -322,13 +322,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when the permissions of one of the bot's commands change in a guild.
 ---@param event "commandPermissionsUpdate"
----@param callback fun(id: string, guildId: string, permissions: table[])
+---@param callback fun(id: string, guildId: string, permissions: table[]): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when the permissions of one of the bot's commands change in a guild.
 ---@param event "commandPermissionsUpdate"
----@param callback fun(id: string, guildId: string, permissions: table[])
+---@param callback fun(id: string, guildId: string, permissions: table[]): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -344,13 +344,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted for every gateway event before it is handled, with Discord's raw data. Useful for events Discordia does not know yet.
 ---@param event "dispatch"
----@param callback fun(name: string, data: table, shardId: integer)
+---@param callback fun(name: string, data: table, shardId: integer): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted for every gateway event before it is handled, with Discord's raw data. Useful for events Discordia does not know yet.
 ---@param event "dispatch"
----@param callback fun(name: string, data: table, shardId: integer)
+---@param callback fun(name: string, data: table, shardId: integer): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -366,13 +366,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a guild's emojis change.
 ---@param event "emojisUpdate"
----@param callback fun(guild: discordia.Guild)
+---@param callback fun(guild: discordia.Guild): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a guild's emojis change.
 ---@param event "emojisUpdate"
----@param callback fun(guild: discordia.Guild)
+---@param callback fun(guild: discordia.Guild): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -386,13 +386,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a user or guild buys or is given an SKU.
 ---@param event "entitlementCreate"
----@param callback fun(entitlement: discordia.Entitlement)
+---@param callback fun(entitlement: discordia.Entitlement): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a user or guild buys or is given an SKU.
 ---@param event "entitlementCreate"
----@param callback fun(entitlement: discordia.Entitlement)
+---@param callback fun(entitlement: discordia.Entitlement): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -406,13 +406,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when an entitlement is removed.
 ---@param event "entitlementDelete"
----@param callback fun(entitlement: discordia.Entitlement)
+---@param callback fun(entitlement: discordia.Entitlement): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when an entitlement is removed.
 ---@param event "entitlementDelete"
----@param callback fun(entitlement: discordia.Entitlement)
+---@param callback fun(entitlement: discordia.Entitlement): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -426,13 +426,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when an entitlement changes, like when a subscription renews.
 ---@param event "entitlementUpdate"
----@param callback fun(entitlement: discordia.Entitlement)
+---@param callback fun(entitlement: discordia.Entitlement): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when an entitlement changes, like when a subscription renews.
 ---@param event "entitlementUpdate"
----@param callback fun(entitlement: discordia.Entitlement)
+---@param callback fun(entitlement: discordia.Entitlement): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -446,13 +446,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a guild is loaded after connecting, or is back after an outage.
 ---@param event "guildAvailable"
----@param callback fun(guild: discordia.Guild)
+---@param callback fun(guild: discordia.Guild): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a guild is loaded after connecting, or is back after an outage.
 ---@param event "guildAvailable"
----@param callback fun(guild: discordia.Guild)
+---@param callback fun(guild: discordia.Guild): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -466,13 +466,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when the bot joins a guild.
 ---@param event "guildCreate"
----@param callback fun(guild: discordia.Guild)
+---@param callback fun(guild: discordia.Guild): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when the bot joins a guild.
 ---@param event "guildCreate"
----@param callback fun(guild: discordia.Guild)
+---@param callback fun(guild: discordia.Guild): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -486,13 +486,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when the bot leaves or is removed from a guild. Its channels, roles and members are removed from the cache.
 ---@param event "guildDelete"
----@param callback fun(guild: discordia.Guild)
+---@param callback fun(guild: discordia.Guild): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when the bot leaves or is removed from a guild. Its channels, roles and members are removed from the cache.
 ---@param event "guildDelete"
----@param callback fun(guild: discordia.Guild)
+---@param callback fun(guild: discordia.Guild): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -506,13 +506,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a guild becomes unavailable because of an outage.
 ---@param event "guildUnavailable"
----@param callback fun(guild: discordia.Guild)
+---@param callback fun(guild: discordia.Guild): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a guild becomes unavailable because of an outage.
 ---@param event "guildUnavailable"
----@param callback fun(guild: discordia.Guild)
+---@param callback fun(guild: discordia.Guild): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -526,13 +526,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a guild changes.
 ---@param event "guildUpdate"
----@param callback fun(guild: discordia.Guild)
+---@param callback fun(guild: discordia.Guild): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a guild changes.
 ---@param event "guildUpdate"
----@param callback fun(guild: discordia.Guild)
+---@param callback fun(guild: discordia.Guild): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -546,13 +546,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when an integration is added.
 ---@param event "integrationCreate"
----@param callback fun(integration: discordia.Integration)
+---@param callback fun(integration: discordia.Integration): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when an integration is added.
 ---@param event "integrationCreate"
----@param callback fun(integration: discordia.Integration)
+---@param callback fun(integration: discordia.Integration): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -566,13 +566,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when an integration is removed. Only `id`, `guildId` and `applicationId` are set.
 ---@param event "integrationDelete"
----@param callback fun(integration: discordia.Integration)
+---@param callback fun(integration: discordia.Integration): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when an integration is removed. Only `id`, `guildId` and `applicationId` are set.
 ---@param event "integrationDelete"
----@param callback fun(integration: discordia.Integration)
+---@param callback fun(integration: discordia.Integration): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -586,13 +586,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when an integration changes.
 ---@param event "integrationUpdate"
----@param callback fun(integration: discordia.Integration)
+---@param callback fun(integration: discordia.Integration): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when an integration changes.
 ---@param event "integrationUpdate"
----@param callback fun(integration: discordia.Integration)
+---@param callback fun(integration: discordia.Integration): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -606,13 +606,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a guild's integrations change.
 ---@param event "integrationsUpdate"
----@param callback fun(guildId: string)
+---@param callback fun(guildId: string): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a guild's integrations change.
 ---@param event "integrationsUpdate"
----@param callback fun(guildId: string)
+---@param callback fun(guildId: string): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -626,13 +626,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted for slash commands, context menu commands, component clicks, autocomplete and modal submits.
 ---@param event "interactionCreate"
----@param callback fun(interaction: discordia.Interaction)
+---@param callback fun(interaction: discordia.Interaction): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted for slash commands, context menu commands, component clicks, autocomplete and modal submits.
 ---@param event "interactionCreate"
----@param callback fun(interaction: discordia.Interaction)
+---@param callback fun(interaction: discordia.Interaction): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -646,13 +646,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when an invite is created.
 ---@param event "inviteCreate"
----@param callback fun(invite: discordia.Invite)
+---@param callback fun(invite: discordia.Invite): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when an invite is created.
 ---@param event "inviteCreate"
----@param callback fun(invite: discordia.Invite)
+---@param callback fun(invite: discordia.Invite): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -666,13 +666,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when an invite is deleted. Only `code`, `channelId` and `guildId` are set.
 ---@param event "inviteDelete"
----@param callback fun(invite: discordia.Invite)
+---@param callback fun(invite: discordia.Invite): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when an invite is deleted. Only `code`, `channelId` and `guildId` are set.
 ---@param event "inviteDelete"
----@param callback fun(invite: discordia.Invite)
+---@param callback fun(invite: discordia.Invite): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -686,13 +686,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a user joins a guild. Needs the `guildMembers` intent.
 ---@param event "memberJoin"
----@param callback fun(member: discordia.Member)
+---@param callback fun(member: discordia.Member): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a user joins a guild. Needs the `guildMembers` intent.
 ---@param event "memberJoin"
----@param callback fun(member: discordia.Member)
+---@param callback fun(member: discordia.Member): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -706,13 +706,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a member leaves or is removed. Needs the `guildMembers` intent.
 ---@param event "memberLeave"
----@param callback fun(member: discordia.Member)
+---@param callback fun(member: discordia.Member): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a member leaves or is removed. Needs the `guildMembers` intent.
 ---@param event "memberLeave"
----@param callback fun(member: discordia.Member)
+---@param callback fun(member: discordia.Member): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -726,13 +726,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a member changes. Needs the `guildMembers` intent.
 ---@param event "memberUpdate"
----@param callback fun(member: discordia.Member)
+---@param callback fun(member: discordia.Member): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a member changes. Needs the `guildMembers` intent.
 ---@param event "memberUpdate"
----@param callback fun(member: discordia.Member)
+---@param callback fun(member: discordia.Member): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -746,13 +746,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a message is sent.
 ---@param event "messageCreate"
----@param callback fun(message: discordia.Message)
+---@param callback fun(message: discordia.Message): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a message is sent.
 ---@param event "messageCreate"
----@param callback fun(message: discordia.Message)
+---@param callback fun(message: discordia.Message): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -766,13 +766,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted for each deleted message, also for bulk deletes. Uncached messages only have `id`, `channelId` and `guildId`.
 ---@param event "messageDelete"
----@param callback fun(message: discordia.Message)
+---@param callback fun(message: discordia.Message): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted for each deleted message, also for bulk deletes. Uncached messages only have `id`, `channelId` and `guildId`.
 ---@param event "messageDelete"
----@param callback fun(message: discordia.Message)
+---@param callback fun(message: discordia.Message): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -786,13 +786,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a message changes.
 ---@param event "messageUpdate"
----@param callback fun(message: discordia.Message)
+---@param callback fun(message: discordia.Message): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a message changes.
 ---@param event "messageUpdate"
----@param callback fun(message: discordia.Message)
+---@param callback fun(message: discordia.Message): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -806,13 +806,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a message is pinned or unpinned.
 ---@param event "pinsUpdate"
----@param callback fun(channel: discordia.Channel)
+---@param callback fun(channel: discordia.Channel): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a message is pinned or unpinned.
 ---@param event "pinsUpdate"
----@param callback fun(channel: discordia.Channel)
+---@param callback fun(channel: discordia.Channel): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -826,13 +826,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when someone votes in a poll. Needs the `guildMessagePolls` or `directMessagePolls` intent.
 ---@param event "pollVoteAdd"
----@param callback fun(userId: string, channelId: string, messageId: string, answerId: integer, guildId: string?)
+---@param callback fun(userId: string, channelId: string, messageId: string, answerId: integer, guildId: string?): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when someone votes in a poll. Needs the `guildMessagePolls` or `directMessagePolls` intent.
 ---@param event "pollVoteAdd"
----@param callback fun(userId: string, channelId: string, messageId: string, answerId: integer, guildId: string?)
+---@param callback fun(userId: string, channelId: string, messageId: string, answerId: integer, guildId: string?): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -850,13 +850,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when someone removes their vote.
 ---@param event "pollVoteRemove"
----@param callback fun(userId: string, channelId: string, messageId: string, answerId: integer, guildId: string?)
+---@param callback fun(userId: string, channelId: string, messageId: string, answerId: integer, guildId: string?): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when someone removes their vote.
 ---@param event "pollVoteRemove"
----@param callback fun(userId: string, channelId: string, messageId: string, answerId: integer, guildId: string?)
+---@param callback fun(userId: string, channelId: string, messageId: string, answerId: integer, guildId: string?): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -874,13 +874,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a member's status or activities change. Needs the `guildPresences` intent.
 ---@param event "presenceUpdate"
----@param callback fun(presence: discordia.Presence, old: discordia.Presence?)
+---@param callback fun(presence: discordia.Presence, old: discordia.Presence?): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a member's status or activities change. Needs the `guildPresences` intent.
 ---@param event "presenceUpdate"
----@param callback fun(presence: discordia.Presence, old: discordia.Presence?)
+---@param callback fun(presence: discordia.Presence, old: discordia.Presence?): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -895,13 +895,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a gateway request, like `requestMembers`, was rate limited.
 ---@param event "rateLimited"
----@param callback fun(opcode: integer, retryAfter: number, meta: table)
+---@param callback fun(opcode: integer, retryAfter: number, meta: table): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a gateway request, like `requestMembers`, was rate limited.
 ---@param event "rateLimited"
----@param callback fun(opcode: integer, retryAfter: number, meta: table)
+---@param callback fun(opcode: integer, retryAfter: number, meta: table): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -917,13 +917,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when someone reacts to a message.
 ---@param event "reactionAdd"
----@param callback fun(reaction: discordia.Reaction)
+---@param callback fun(reaction: discordia.Reaction): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when someone reacts to a message.
 ---@param event "reactionAdd"
----@param callback fun(reaction: discordia.Reaction)
+---@param callback fun(reaction: discordia.Reaction): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -937,13 +937,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when someone removes a reaction.
 ---@param event "reactionRemove"
----@param callback fun(reaction: discordia.Reaction)
+---@param callback fun(reaction: discordia.Reaction): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when someone removes a reaction.
 ---@param event "reactionRemove"
----@param callback fun(reaction: discordia.Reaction)
+---@param callback fun(reaction: discordia.Reaction): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -957,13 +957,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when every reaction of a message is removed. The reaction has no emoji or user.
 ---@param event "reactionRemoveAll"
----@param callback fun(reaction: discordia.Reaction)
+---@param callback fun(reaction: discordia.Reaction): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when every reaction of a message is removed. The reaction has no emoji or user.
 ---@param event "reactionRemoveAll"
----@param callback fun(reaction: discordia.Reaction)
+---@param callback fun(reaction: discordia.Reaction): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -977,13 +977,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when every reaction of one emoji is removed. The reaction has no user.
 ---@param event "reactionRemoveEmoji"
----@param callback fun(reaction: discordia.Reaction)
+---@param callback fun(reaction: discordia.Reaction): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when every reaction of one emoji is removed. The reaction has no user.
 ---@param event "reactionRemoveEmoji"
----@param callback fun(reaction: discordia.Reaction)
+---@param callback fun(reaction: discordia.Reaction): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -997,13 +997,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted once, when every shard is connected and every guild is loaded or timed out.
 ---@param event "ready"
----@param callback fun()
+---@param callback fun(): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted once, when every shard is connected and every guild is loaded or timed out.
 ---@param event "ready"
----@param callback fun()
+---@param callback fun(): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1016,13 +1016,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a role is created.
 ---@param event "roleCreate"
----@param callback fun(role: discordia.Role)
+---@param callback fun(role: discordia.Role): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a role is created.
 ---@param event "roleCreate"
----@param callback fun(role: discordia.Role)
+---@param callback fun(role: discordia.Role): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1036,13 +1036,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a role is deleted.
 ---@param event "roleDelete"
----@param callback fun(role: discordia.Role)
+---@param callback fun(role: discordia.Role): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a role is deleted.
 ---@param event "roleDelete"
----@param callback fun(role: discordia.Role)
+---@param callback fun(role: discordia.Role): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1056,13 +1056,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a role changes.
 ---@param event "roleUpdate"
----@param callback fun(role: discordia.Role)
+---@param callback fun(role: discordia.Role): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a role changes.
 ---@param event "roleUpdate"
----@param callback fun(role: discordia.Role)
+---@param callback fun(role: discordia.Role): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1076,13 +1076,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a scheduled event is created.
 ---@param event "scheduledEventCreate"
----@param callback fun(event: discordia.ScheduledEvent)
+---@param callback fun(event: discordia.ScheduledEvent): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a scheduled event is created.
 ---@param event "scheduledEventCreate"
----@param callback fun(event: discordia.ScheduledEvent)
+---@param callback fun(event: discordia.ScheduledEvent): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1096,13 +1096,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a scheduled event is deleted.
 ---@param event "scheduledEventDelete"
----@param callback fun(event: discordia.ScheduledEvent)
+---@param callback fun(event: discordia.ScheduledEvent): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a scheduled event is deleted.
 ---@param event "scheduledEventDelete"
----@param callback fun(event: discordia.ScheduledEvent)
+---@param callback fun(event: discordia.ScheduledEvent): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1116,13 +1116,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a scheduled event changes, also when it starts or ends.
 ---@param event "scheduledEventUpdate"
----@param callback fun(event: discordia.ScheduledEvent)
+---@param callback fun(event: discordia.ScheduledEvent): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a scheduled event changes, also when it starts or ends.
 ---@param event "scheduledEventUpdate"
----@param callback fun(event: discordia.ScheduledEvent)
+---@param callback fun(event: discordia.ScheduledEvent): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1136,13 +1136,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a user is interested in a scheduled event.
 ---@param event "scheduledEventUserAdd"
----@param callback fun(eventId: string, userId: string, guildId: string)
+---@param callback fun(eventId: string, userId: string, guildId: string): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a user is interested in a scheduled event.
 ---@param event "scheduledEventUserAdd"
----@param callback fun(eventId: string, userId: string, guildId: string)
+---@param callback fun(eventId: string, userId: string, guildId: string): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1158,13 +1158,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a user is no longer interested in a scheduled event.
 ---@param event "scheduledEventUserRemove"
----@param callback fun(eventId: string, userId: string, guildId: string)
+---@param callback fun(eventId: string, userId: string, guildId: string): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a user is no longer interested in a scheduled event.
 ---@param event "scheduledEventUserRemove"
----@param callback fun(eventId: string, userId: string, guildId: string)
+---@param callback fun(eventId: string, userId: string, guildId: string): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1180,13 +1180,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a shard's gateway connection closes. The shard reconnects on its own unless the code is fatal.
 ---@param event "shardDisconnect"
----@param callback fun(shardId: integer, code: integer?, reason: string?)
+---@param callback fun(shardId: integer, code: integer?, reason: string?): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a shard's gateway connection closes. The shard reconnects on its own unless the code is fatal.
 ---@param event "shardDisconnect"
----@param callback fun(shardId: integer, code: integer?, reason: string?)
+---@param callback fun(shardId: integer, code: integer?, reason: string?): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1202,13 +1202,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a shard has identified. Its guilds are still loading.
 ---@param event "shardReady"
----@param callback fun(shardId: integer)
+---@param callback fun(shardId: integer): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a shard has identified. Its guilds are still loading.
 ---@param event "shardReady"
----@param callback fun(shardId: integer)
+---@param callback fun(shardId: integer): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1222,13 +1222,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a shard resumed its session after a reconnect. Missed events are replayed.
 ---@param event "shardResumed"
----@param callback fun(shardId: integer)
+---@param callback fun(shardId: integer): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a shard resumed its session after a reconnect. Missed events are replayed.
 ---@param event "shardResumed"
----@param callback fun(shardId: integer)
+---@param callback fun(shardId: integer): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1242,13 +1242,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a soundboard sound is added.
 ---@param event "soundboardSoundCreate"
----@param callback fun(sound: discordia.SoundboardSound)
+---@param callback fun(sound: discordia.SoundboardSound): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a soundboard sound is added.
 ---@param event "soundboardSoundCreate"
----@param callback fun(sound: discordia.SoundboardSound)
+---@param callback fun(sound: discordia.SoundboardSound): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1262,13 +1262,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a soundboard sound is deleted.
 ---@param event "soundboardSoundDelete"
----@param callback fun(sound: discordia.SoundboardSound)
+---@param callback fun(sound: discordia.SoundboardSound): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a soundboard sound is deleted.
 ---@param event "soundboardSoundDelete"
----@param callback fun(sound: discordia.SoundboardSound)
+---@param callback fun(sound: discordia.SoundboardSound): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1282,13 +1282,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a soundboard sound changes.
 ---@param event "soundboardSoundUpdate"
----@param callback fun(sound: discordia.SoundboardSound)
+---@param callback fun(sound: discordia.SoundboardSound): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a soundboard sound changes.
 ---@param event "soundboardSoundUpdate"
----@param callback fun(sound: discordia.SoundboardSound)
+---@param callback fun(sound: discordia.SoundboardSound): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1302,13 +1302,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted with a guild's soundboard sounds, after `client:requestSoundboardSounds`.
 ---@param event "soundboardSounds"
----@param callback fun(guildId: string, sounds: discordia.Iterable<discordia.SoundboardSound>)
+---@param callback fun(guildId: string, sounds: discordia.Iterable<discordia.SoundboardSound>): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted with a guild's soundboard sounds, after `client:requestSoundboardSounds`.
 ---@param event "soundboardSounds"
----@param callback fun(guildId: string, sounds: discordia.Iterable<discordia.SoundboardSound>)
+---@param callback fun(guildId: string, sounds: discordia.Iterable<discordia.SoundboardSound>): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1323,13 +1323,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when several soundboard sounds of a guild change at once.
 ---@param event "soundboardSoundsUpdate"
----@param callback fun(guildId: string, sounds: discordia.Iterable<discordia.SoundboardSound>)
+---@param callback fun(guildId: string, sounds: discordia.Iterable<discordia.SoundboardSound>): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when several soundboard sounds of a guild change at once.
 ---@param event "soundboardSoundsUpdate"
----@param callback fun(guildId: string, sounds: discordia.Iterable<discordia.SoundboardSound>)
+---@param callback fun(guildId: string, sounds: discordia.Iterable<discordia.SoundboardSound>): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1344,13 +1344,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a stage goes live.
 ---@param event "stageInstanceCreate"
----@param callback fun(stage: discordia.StageInstance)
+---@param callback fun(stage: discordia.StageInstance): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a stage goes live.
 ---@param event "stageInstanceCreate"
----@param callback fun(stage: discordia.StageInstance)
+---@param callback fun(stage: discordia.StageInstance): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1364,13 +1364,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a stage ends.
 ---@param event "stageInstanceDelete"
----@param callback fun(stage: discordia.StageInstance)
+---@param callback fun(stage: discordia.StageInstance): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a stage ends.
 ---@param event "stageInstanceDelete"
----@param callback fun(stage: discordia.StageInstance)
+---@param callback fun(stage: discordia.StageInstance): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1384,13 +1384,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a stage changes.
 ---@param event "stageInstanceUpdate"
----@param callback fun(stage: discordia.StageInstance)
+---@param callback fun(stage: discordia.StageInstance): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a stage changes.
 ---@param event "stageInstanceUpdate"
----@param callback fun(stage: discordia.StageInstance)
+---@param callback fun(stage: discordia.StageInstance): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1404,13 +1404,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a guild's stickers change.
 ---@param event "stickersUpdate"
----@param callback fun(guild: discordia.Guild)
+---@param callback fun(guild: discordia.Guild): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a guild's stickers change.
 ---@param event "stickersUpdate"
----@param callback fun(guild: discordia.Guild)
+---@param callback fun(guild: discordia.Guild): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1424,13 +1424,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a user subscribes.
 ---@param event "subscriptionCreate"
----@param callback fun(subscription: discordia.Subscription)
+---@param callback fun(subscription: discordia.Subscription): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a user subscribes.
 ---@param event "subscriptionCreate"
----@param callback fun(subscription: discordia.Subscription)
+---@param callback fun(subscription: discordia.Subscription): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1444,13 +1444,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a subscription is deleted.
 ---@param event "subscriptionDelete"
----@param callback fun(subscription: discordia.Subscription)
+---@param callback fun(subscription: discordia.Subscription): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a subscription is deleted.
 ---@param event "subscriptionDelete"
----@param callback fun(subscription: discordia.Subscription)
+---@param callback fun(subscription: discordia.Subscription): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1464,13 +1464,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a subscription changes.
 ---@param event "subscriptionUpdate"
----@param callback fun(subscription: discordia.Subscription)
+---@param callback fun(subscription: discordia.Subscription): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a subscription changes.
 ---@param event "subscriptionUpdate"
----@param callback fun(subscription: discordia.Subscription)
+---@param callback fun(subscription: discordia.Subscription): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1484,13 +1484,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a thread is created, or the bot is added to a private thread.
 ---@param event "threadCreate"
----@param callback fun(thread: discordia.Channel)
+---@param callback fun(thread: discordia.Channel): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a thread is created, or the bot is added to a private thread.
 ---@param event "threadCreate"
----@param callback fun(thread: discordia.Channel)
+---@param callback fun(thread: discordia.Channel): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1504,13 +1504,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a thread is deleted.
 ---@param event "threadDelete"
----@param callback fun(thread: discordia.Channel)
+---@param callback fun(thread: discordia.Channel): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a thread is deleted.
 ---@param event "threadDelete"
----@param callback fun(thread: discordia.Channel)
+---@param callback fun(thread: discordia.Channel): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1524,13 +1524,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when the bot gains access to a channel and gets its active threads.
 ---@param event "threadListSync"
----@param callback fun(guildId: string, threads: discordia.Iterable<discordia.Channel>)
+---@param callback fun(guildId: string, threads: discordia.Iterable<discordia.Channel>): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when the bot gains access to a channel and gets its active threads.
 ---@param event "threadListSync"
----@param callback fun(guildId: string, threads: discordia.Iterable<discordia.Channel>)
+---@param callback fun(guildId: string, threads: discordia.Iterable<discordia.Channel>): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1545,13 +1545,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when the bot's own thread membership changes.
 ---@param event "threadMemberUpdate"
----@param callback fun(member: discordia.ThreadMember)
+---@param callback fun(member: discordia.ThreadMember): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when the bot's own thread membership changes.
 ---@param event "threadMemberUpdate"
----@param callback fun(member: discordia.ThreadMember)
+---@param callback fun(member: discordia.ThreadMember): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1565,13 +1565,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when users join or leave a thread. Needs the `guildMembers` intent for other users.
 ---@param event "threadMembersUpdate"
----@param callback fun(thread: discordia.Channel, added: discordia.Iterable<discordia.ThreadMember>, removedIds: string[])
+---@param callback fun(thread: discordia.Channel, added: discordia.Iterable<discordia.ThreadMember>, removedIds: string[]): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when users join or leave a thread. Needs the `guildMembers` intent for other users.
 ---@param event "threadMembersUpdate"
----@param callback fun(thread: discordia.Channel, added: discordia.Iterable<discordia.ThreadMember>, removedIds: string[])
+---@param callback fun(thread: discordia.Channel, added: discordia.Iterable<discordia.ThreadMember>, removedIds: string[]): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1587,13 +1587,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a thread changes.
 ---@param event "threadUpdate"
----@param callback fun(thread: discordia.Channel)
+---@param callback fun(thread: discordia.Channel): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a thread changes.
 ---@param event "threadUpdate"
----@param callback fun(thread: discordia.Channel)
+---@param callback fun(thread: discordia.Channel): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1607,13 +1607,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when someone starts typing.
 ---@param event "typingStart"
----@param callback fun(userId: string, channelId: string, timestamp: integer, guildId: string?)
+---@param callback fun(userId: string, channelId: string, timestamp: integer, guildId: string?): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when someone starts typing.
 ---@param event "typingStart"
----@param callback fun(userId: string, channelId: string, timestamp: integer, guildId: string?)
+---@param callback fun(userId: string, channelId: string, timestamp: integer, guildId: string?): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1630,13 +1630,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a user is banned.
 ---@param event "userBan"
----@param callback fun(ban: discordia.Ban)
+---@param callback fun(ban: discordia.Ban): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a user is banned.
 ---@param event "userBan"
----@param callback fun(ban: discordia.Ban)
+---@param callback fun(ban: discordia.Ban): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1650,13 +1650,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a ban is removed.
 ---@param event "userUnban"
----@param callback fun(ban: discordia.Ban)
+---@param callback fun(ban: discordia.Ban): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a ban is removed.
 ---@param event "userUnban"
----@param callback fun(ban: discordia.Ban)
+---@param callback fun(ban: discordia.Ban): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1670,13 +1670,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when the bot's user changes.
 ---@param event "userUpdate"
----@param callback fun(user: discordia.User)
+---@param callback fun(user: discordia.User): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when the bot's user changes.
 ---@param event "userUpdate"
----@param callback fun(user: discordia.User)
+---@param callback fun(user: discordia.User): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1690,13 +1690,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when someone sends an emoji reaction or soundboard sound in a voice channel the bot is in.
 ---@param event "voiceChannelEffect"
----@param callback fun(effect: discordia.VoiceChannelEffect)
+---@param callback fun(effect: discordia.VoiceChannelEffect): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when someone sends an emoji reaction or soundboard sound in a voice channel the bot is in.
 ---@param event "voiceChannelEffect"
----@param callback fun(effect: discordia.VoiceChannelEffect)
+---@param callback fun(effect: discordia.VoiceChannelEffect): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1710,13 +1710,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when someone joins or moves into a voice channel.
 ---@param event "voiceChannelJoin"
----@param callback fun(state: discordia.VoiceState)
+---@param callback fun(state: discordia.VoiceState): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when someone joins or moves into a voice channel.
 ---@param event "voiceChannelJoin"
----@param callback fun(state: discordia.VoiceState)
+---@param callback fun(state: discordia.VoiceState): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1730,13 +1730,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when someone leaves or moves out of a voice channel.
 ---@param event "voiceChannelLeave"
----@param callback fun(state: discordia.VoiceState)
+---@param callback fun(state: discordia.VoiceState): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when someone leaves or moves out of a voice channel.
 ---@param event "voiceChannelLeave"
----@param callback fun(state: discordia.VoiceState)
+---@param callback fun(state: discordia.VoiceState): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1750,13 +1750,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a voice channel becomes active or empty.
 ---@param event "voiceChannelStartTimeUpdate"
----@param callback fun(channelId: string, startTime: integer?, guildId: string)
+---@param callback fun(channelId: string, startTime: integer?, guildId: string): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a voice channel becomes active or empty.
 ---@param event "voiceChannelStartTimeUpdate"
----@param callback fun(channelId: string, startTime: integer?, guildId: string)
+---@param callback fun(channelId: string, startTime: integer?, guildId: string): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1772,13 +1772,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when the status text of a voice channel changes.
 ---@param event "voiceChannelStatusUpdate"
----@param callback fun(channelId: string, status: string?, guildId: string)
+---@param callback fun(channelId: string, status: string?, guildId: string): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when the status text of a voice channel changes.
 ---@param event "voiceChannelStatusUpdate"
----@param callback fun(channelId: string, status: string?, guildId: string)
+---@param callback fun(channelId: string, status: string?, guildId: string): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1794,13 +1794,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a voice connection closes for good: after `close`, after the bot was moved out or kicked, or when reconnecting failed.
 ---@param event "voiceDisconnect"
----@param callback fun(guildId: string, reason: string)
+---@param callback fun(guildId: string, reason: string): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a voice connection closes for good: after `close`, after the bot was moved out or kicked, or when reconnecting failed.
 ---@param event "voiceDisconnect"
----@param callback fun(guildId: string, reason: string)
+---@param callback fun(guildId: string, reason: string): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1815,13 +1815,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when someone joins, leaves or moves between voice channels, or mutes, deafens or streams.
 ---@param event "voiceStateUpdate"
----@param callback fun(state: discordia.VoiceState, old: discordia.VoiceState?)
+---@param callback fun(state: discordia.VoiceState, old: discordia.VoiceState?): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when someone joins, leaves or moves between voice channels, or mutes, deafens or streams.
 ---@param event "voiceStateUpdate"
----@param callback fun(state: discordia.VoiceState, old: discordia.VoiceState?)
+---@param callback fun(state: discordia.VoiceState, old: discordia.VoiceState?): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -1836,13 +1836,13 @@ function Client:waitFor(event, timeout, predicate) end
 
 ---Emitted when a channel's webhooks change.
 ---@param event "webhooksUpdate"
----@param callback fun(channelId: string, guildId: string)
+---@param callback fun(channelId: string, guildId: string): any
 ---@return function
 function Client:on(event, callback) end
 
 ---Emitted when a channel's webhooks change.
 ---@param event "webhooksUpdate"
----@param callback fun(channelId: string, guildId: string)
+---@param callback fun(channelId: string, guildId: string): any
 ---@return function
 function Client:once(event, callback) end
 
@@ -3345,7 +3345,7 @@ function Date.fromMilliseconds(ms) end
 ---@return discordia.Date
 function Date.fromMicroseconds(us) end
 
----Returns the date as an ISO 8601 timestamp in UTC.
+---Returns the date as an ISO 8601 timestamp in UTC, like `2026-01-01T12:00:00Z`. Discord accepts it for embed timestamps and other dates.
 ---@return string
 function Date:toISO() end
 

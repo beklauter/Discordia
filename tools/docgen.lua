@@ -152,7 +152,7 @@ local function generateTypes()
 
 		if name == 'Client' then
 			for _, e in ipairs(events) do
-				local event, callback = f('---@param event %q', e.name), f('fun(%s)', callbackType(e))
+				local event, callback = f('---@param event %q', e.name), f('fun(%s): any', callbackType(e))
 				insert(buf, f('---%s\n%s\n---@param callback %s\n---@return function\nfunction Client:on(event, callback) end\n', e.desc, event, callback))
 				insert(buf, f('---%s\n%s\n---@param callback %s\n---@return function\nfunction Client:once(event, callback) end\n', e.desc, event, callback))
 				local results = {'---@return boolean success'}

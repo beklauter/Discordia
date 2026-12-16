@@ -269,14 +269,14 @@ end
 --[=[
 @m toISO
 @r string
-@d Returns the date as an ISO 8601 timestamp in UTC.
+@d Returns the date as an ISO 8601 timestamp in UTC, like `2026-01-01T12:00:00Z`. Discord accepts it for embed timestamps and other dates.
 ]=]
 function Date:toISO()
 	local s, us = self:toParts()
 	if us > 0 then
-		return toDate('!%FT%T', s) .. string.format('.%06i', us)
+		return toDate('!%FT%T', s) .. string.format('.%06iZ', us)
 	else
-		return toDate('!%FT%T', s)
+		return toDate('!%FT%TZ', s)
 	end
 end
 

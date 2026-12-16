@@ -70,6 +70,13 @@ run(function()
 	assertEqual(last().url, 'https://discord.com/api/v10/guilds/5/bans?limit=10')
 	assertEqual(last().raw, nil)
 
+	api:createChannelInvite('1', {})
+	assertEqual(last().raw, '{}')
+	api:bulkSetApplicationCommands('2', {})
+	assertEqual(last().raw, '[]')
+	api:bulkSetApplicationCommands('2', {{name = 'a', description = 'b'}})
+	assertEqual(json.decode(last().raw)[1].name, 'a')
+
 	api:createMessage('1', {content = 'a'}, {{'a.txt', 'first'}, {'b.txt', 'second'}})
 	local raw = last().raw
 	assertEqual(raw:match('name="payload_json"\r\nContent%-Type: application/json\r\n\r\n(.-)\r\n'), '{"content":"a"}')
