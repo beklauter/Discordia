@@ -5,7 +5,7 @@ local t = os.time()
 
 local clock1 = Clock()
 clock1:on('sec', function(now)
-	utils.assertTrue(os.time(now) > t)
+	utils.assertTrue(os.time(now) > os.time(os.date('!*t', t)))
 	clock1:stop()
 end)
 clock1:start(true)
