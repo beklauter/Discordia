@@ -11,6 +11,7 @@ require('./test-api')
 require('./test-gateway')
 require('./test-events')
 require('./test-interactions')
+require('./test-basics')
 
 require('./test-clock') -- Clock depends on Emitter
 require('./test-date') -- Date depends on Time

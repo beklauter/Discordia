@@ -18,7 +18,7 @@ function Channel:send(payload, files)
 end
 
 function Channel:getMessage(id)
-	return self._client:_message(self._client._api:getMessage(self.id, id))
+	return self._client:getMessage(self.id, id)
 end
 
 function Channel:delete(reason)

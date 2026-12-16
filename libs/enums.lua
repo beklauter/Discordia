@@ -98,6 +98,22 @@ enum 'gatewayIntent' {
 	directMessagePolls          = 0x2000000,
 }
 
+enum 'status' {
+	online    = 'online',
+	idle      = 'idle',
+	dnd       = 'dnd',
+	invisible = 'invisible',
+}
+
+enum 'activityType' {
+	playing   = 0,
+	streaming = 1,
+	listening = 2,
+	watching  = 3,
+	custom    = 4,
+	competing = 5,
+}
+
 enum 'messageFlag' {
 	crossposted                     = 0x0001,
 	isCrosspost                     = 0x0002,

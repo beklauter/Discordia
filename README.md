@@ -55,7 +55,10 @@ Messages that use Components V2 (containers, text displays, sections ...) get th
 - [x] Objects and cache
   - static objects: an object never changes after it is created, every update creates a new one
   - the cache is filled by gateway events only; `get` methods fall back to REST and do not cache the result
-  - users, guilds, channels and threads, roles, members, messages
+  - users, guilds, channels and threads, roles, members, messages, reactions
+  - the last 1000 messages are cached (`messageCacheSize` option), so `messageUpdate` and `messageDelete` know the old content
+  - `client:setStatus` and `client:setActivity`, kept across reconnects, within Discord's gateway send limit
+  - direct messages with `user:send` and `member:send`; avatar and icon URLs
 - [x] Interactions and components, built in, no extra library
   - `interactionCreate` for slash and context menu commands, buttons, select menus, modals and autocomplete
   - `options` and `subcommand` for slash commands, `values` for select menus, `fields` for modals

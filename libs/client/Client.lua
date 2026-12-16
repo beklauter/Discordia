@@ -1,3 +1,4 @@
+local json = require('json')
 local class = require('../class')
 local enums = require('../enums')
 local typing = require('../typing')
@@ -45,6 +46,7 @@ local defaultOptions = {
 	logLevel = {enums.logLevel.info, enums.logLevel},
 	gatewayIntents = {defaultIntents, checkInteger},
 	shardCount = {nil, checkInteger},
+	messageCacheSize = {1000, checkInteger},
 }
 
 function Client:__init(options)
@@ -63,6 +65,11 @@ function Client:__init(options)
 	self._channelGroups = {}
 	self._roles = {}
 	self._members = {}
+	self._dms = {}
+	self._messages = {}
+	self._messageIds = {}
+	self._messageIndex = 0
+	self._messageCacheSize = options.messageCacheSize
 end
 
 function Client:run(token)
@@ -150,6 +157,15 @@ function Client:_payload(payload)
 	return payload
 end
 
+function Client:_dmChannel(userId)
+	local id = self._dms[userId]
+	if id then return id end
+	local data, err = self._api:createDm({recipient_id = userId})
+	if not data then return nil, err end
+	self._dms[userId] = data.id
+	return data.id
+end
+
 function Client:_message(data, err)
 	if data then
 		return Message(data, self)
@@ -201,6 +217,12 @@ function Client:getUser(id)
 	return fetch(self, User, self._api:getUser(id))
 end
 
+function Client:getMessage(channelId, id)
+	local message = self._messages[id]
+	if message and message.channelId == channelId then return message end
+	return self:_message(self._api:getMessage(channelId, id))
+end
+
 function Client:getMember(guildId, userId)
 	local members = self._members[guildId]
 	local member = members and members[userId]
@@ -209,6 +231,29 @@ function Client:getMember(guildId, userId)
 	if not data then return nil, err end
 	data.guild_id = guildId
 	return Member(data, self)
+end
+
+function Client:_presence()
+	return {since = json.null, activities = {self._activity}, status = self._status or 'online', afk = false}
+end
+
+function Client:_updatePresence()
+	for _, shard in pairs(self._shards) do
+		shard:_updatePresence()
+	end
+end
+
+function Client:setStatus(status)
+	self._status = enums.status(status)
+	return self:_updatePresence()
+end
+
+function Client:setActivity(activity)
+	if type(activity) == 'string' then
+		activity = {name = activity, type = enums.activityType.playing}
+	end
+	self._activity = activity
+	return self:_updatePresence()
 end
 
 function Client:setCommands(commands, guildId)

@@ -26,6 +26,14 @@ function get:mention()
 	return self._user.mention
 end
 
+function get:avatarURL()
+	return Container.image(string.format('guilds/%s/users/%s/avatars', self.guildId, self.id), self.avatar) or self._user.avatarURL
+end
+
+function Member:send(payload, files)
+	return self._user:send(payload, files)
+end
+
 function Member:hasRole(id)
 	for _, v in ipairs(self._data.roles or {}) do
 		if v == id then

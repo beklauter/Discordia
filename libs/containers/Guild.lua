@@ -6,6 +6,10 @@ local Guild, get = class('Guild', Container)
 
 Container.fields(get, {'name', 'icon', 'splash', 'banner', 'description', 'owner_id', 'afk_channel_id', 'system_channel_id', 'rules_channel_id', 'verification_level', 'features', 'emojis', 'stickers', 'member_count', 'large', 'unavailable', 'joined_at', 'premium_tier', 'premium_subscription_count', 'preferred_locale', 'vanity_url_code', 'nsfw_level'})
 
+function get:iconURL()
+	return Container.image('icons/' .. self.id, self.icon)
+end
+
 local function list(objects)
 	local arr = {}
 	for _, obj in pairs(objects or {}) do

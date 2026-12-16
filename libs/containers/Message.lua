@@ -51,4 +51,20 @@ function Message:addReaction(emoji)
 	return self._client:_done(self._client._api:addMyMessageReaction(self.channelId, self.id, emoji))
 end
 
+function Message:removeReaction(emoji, userId)
+	local api = self._client._api
+	if userId then
+		return self._client:_done(api:deleteUserMessageReaction(self.channelId, self.id, emoji, userId))
+	end
+	return self._client:_done(api:deleteMyMessageReaction(self.channelId, self.id, emoji))
+end
+
+function Message:clearReactions(emoji)
+	local api = self._client._api
+	if emoji then
+		return self._client:_done(api:deleteAllMessageReactionsByEmoji(self.channelId, self.id, emoji))
+	end
+	return self._client:_done(api:deleteAllMessageReactions(self.channelId, self.id))
+end
+
 return Message

@@ -7,13 +7,17 @@ local Mutex = require('../utils/Mutex')
 
 local min, max, random = math.min, math.max, math.random
 local sleep, setTimeout, setInterval, clearTimer = helpers.sleep, helpers.setTimeout, helpers.setInterval, helpers.clearTimer
+local now, sleepUntil = helpers.now, helpers.sleepUntil
 
 local GATEWAY_PATH = constants.GATEWAY_PATH
 local MAX_BACKOFF = 60000
+local SEND_LIMIT = constants.GATEWAY_SEND_LIMIT
+local SEND_WINDOW = constants.GATEWAY_SEND_WINDOW
 
 local DISPATCH = 0
 local HEARTBEAT = 1
 local IDENTIFY = 2
+local PRESENCE_UPDATE = 3
 local RESUME = 6
 local RECONNECT = 7
 local INVALID_SESSION = 9
@@ -122,7 +126,22 @@ function Shard:_close(conn, code)
 	end)()
 end
 
+function Shard:_reserve(conn)
+	local t = now()
+	if not conn.window or t >= conn.window + SEND_WINDOW then
+		conn.window, conn.count = t, 0
+	elseif conn.count >= SEND_LIMIT then
+		conn.window, conn.count = conn.window + SEND_WINDOW, 0
+	end
+	conn.count = conn.count + 1
+	return conn.window
+end
+
 function Shard:_send(conn, op, d)
+	if op ~= HEARTBEAT then
+		sleepUntil(self:_reserve(conn))
+		if self._conn ~= conn then return end
+	end
 	conn.mutex:lock()
 	local success, err = conn.write({opcode = 1, payload = json.encode({op = op, d = d or json.null})})
 	conn.mutex:unlock()
@@ -149,6 +168,7 @@ function Shard:_identify(conn)
 		token = client._token,
 		intents = client._intents,
 		shard = {self._id, client._shardCount},
+		presence = client:_presence(),
 		properties = {os = jit.os, browser = 'Discordia', device = 'Discordia'},
 	})
 end
@@ -164,10 +184,12 @@ function Shard:_handle(conn, payload)
 			self._session = d.session_id
 			self._resumeUrl = d.resume_gateway_url
 			self._backoff = 0
+			conn.ready = true
 			self:log('info', 'Ready')
 			self._client:emit('shardReady', self._id)
 		elseif t == 'RESUMED' then
 			self._backoff = 0
+			conn.ready = true
 			self:log('info', 'Resumed')
 			self._client:emit('shardResumed', self._id)
 		end
@@ -211,6 +233,13 @@ function Shard:_handle(conn, payload)
 
 	end
 
+end
+
+function Shard:_updatePresence()
+	local conn = self._conn
+	if conn and conn.ready then
+		return coroutine.wrap(self._send)(self, conn, PRESENCE_UPDATE, self._client:_presence())
+	end
 end
 
 return Shard

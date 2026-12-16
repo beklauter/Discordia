@@ -8,6 +8,7 @@ local utils = require('./utils')
 local assertEqual = utils.assertEqual
 local assertTrue = utils.assertTrue
 local assertNil = utils.assertNil
+local assertError = utils.assertError
 local sleep, now, assertResume = helpers.sleep, helpers.now, helpers.assertResume
 
 local connections = {}
@@ -85,6 +86,8 @@ end
 
 coroutine.wrap(function()
 
+	assertError(function() client:setStatus('busy') end, 'invalid status: busy')
+	client:setStatus('dnd')
 	client:run('Bot TOKEN')
 	assertEqual(#connections, 2)
 	local a, b = connections[1], connections[2]
@@ -97,6 +100,7 @@ coroutine.wrap(function()
 	assertEqual(identify.d.token, 'TOKEN')
 	assertEqual(identify.d.shard[1], 0)
 	assertEqual(identify.d.shard[2], 2)
+	assertEqual(identify.d.presence.status, 'dnd')
 	assertTrue(bit.band(identify.d.intents, enums.gatewayIntent.guilds) ~= 0)
 	assertEqual(bit.band(identify.d.intents, enums.gatewayIntent.messageContent), 0)
 
@@ -114,6 +118,14 @@ coroutine.wrap(function()
 	a.push(0, {session_id = 'abc', resume_gateway_url = 'wss://resume.discord.gg', user = {id = '9'}, guilds = {}}, 'READY', 1)
 	assertEqual(lastEvent('shardReady')[2], 0)
 	assertEqual(lastEvent('dispatch')[2], 'READY')
+
+	local sent = #connections[3].sent
+	client:setActivity('Lua')
+	assertEqual(last(a).op, 3)
+	assertEqual(last(a).d.status, 'dnd')
+	assertEqual(last(a).d.activities[1].name, 'Lua')
+	assertEqual(last(a).d.activities[1].type, 0)
+	assertEqual(#connections[3].sent, sent)
 
 	sleep(110)
 	assertEqual(last(a).op, 1)

@@ -1,6 +1,7 @@
 local json = require('json')
 local class = require('../class')
 local Date = require('../utils/Date')
+local constants = require('../constants')
 
 local null = json.null
 
@@ -19,6 +20,12 @@ function Container.fields(getters, names)
 				return v
 			end
 		end
+	end
+end
+
+function Container.image(path, hash)
+	if hash and hash ~= null then
+		return string.format('%s/%s/%s.%s', constants.CDN_URL, path, hash, hash:find('^a_') and 'gif' or 'png')
 	end
 end
 

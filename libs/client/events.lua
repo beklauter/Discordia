@@ -3,6 +3,7 @@ local Guild = require('../containers/Guild')
 local Interaction = require('../containers/Interaction')
 local Member = require('../containers/Member')
 local Message = require('../containers/Message')
+local Reaction = require('../containers/Reaction')
 local Role = require('../containers/Role')
 local helpers = require('../helpers')
 
@@ -88,6 +89,36 @@ local function deleteGuild(client, data)
 	end
 	client._guilds[id], client._channels[id], client._roles[id], client._members[id] = nil, nil, nil, nil
 	return guild
+end
+
+local function countMember(client, guildId, delta)
+	local guild = client._guilds[guildId]
+	local count = guild and guild.memberCount
+	if count then
+		newGuild(client, {id = guildId, member_count = count + delta})
+	end
+end
+
+local function cacheMessage(client, message)
+	local size = client._messageCacheSize
+	if size < 1 then return message end
+	local messages = client._messages
+	if not messages[message.id] then
+		local i = client._messageIndex % size + 1
+		local old = client._messageIds[i]
+		if old then
+			messages[old] = nil
+		end
+		client._messageIds[i], client._messageIndex = message.id, i
+	end
+	messages[message.id] = message
+	return message
+end
+
+local function deleteMessage(client, data)
+	local message = client._messages[data.id]
+	client._messages[data.id] = nil
+	return client:emit('messageDelete', message or Message(data, client))
 end
 
 local function checkReady(client, shard)
@@ -188,6 +219,7 @@ function events.GUILD_ROLE_DELETE(d, client)
 end
 
 function events.GUILD_MEMBER_ADD(d, client)
+	countMember(client, d.guild_id, 1)
 	return client:emit('memberJoin', newMember(client, d))
 end
 
@@ -197,20 +229,58 @@ function events.GUILD_MEMBER_UPDATE(d, client)
 end
 
 function events.GUILD_MEMBER_REMOVE(d, client)
+	countMember(client, d.guild_id, -1)
 	local member = uncache(client._members, d.guild_id, d.user.id) or Member(d, client)
 	return client:emit('memberLeave', member)
 end
 
+function events.GUILD_EMOJIS_UPDATE(d, client)
+	if not client._guilds[d.guild_id] then return end
+	return client:emit('emojisUpdate', newGuild(client, {id = d.guild_id, emojis = d.emojis}))
+end
+
+function events.GUILD_STICKERS_UPDATE(d, client)
+	if not client._guilds[d.guild_id] then return end
+	return client:emit('stickersUpdate', newGuild(client, {id = d.guild_id, stickers = d.stickers}))
+end
+
 function events.MESSAGE_CREATE(d, client)
-	return client:emit('messageCreate', Message(d, client))
+	return client:emit('messageCreate', cacheMessage(client, Message(d, client)))
 end
 
 function events.MESSAGE_UPDATE(d, client)
-	return client:emit('messageUpdate', Message(d, client))
+	local old = client._messages[d.id]
+	local message = Message(merge(old, d), client)
+	if old then
+		cacheMessage(client, message)
+	end
+	return client:emit('messageUpdate', message)
 end
 
 function events.MESSAGE_DELETE(d, client)
-	return client:emit('messageDelete', Message(d, client))
+	return deleteMessage(client, d)
+end
+
+function events.MESSAGE_DELETE_BULK(d, client)
+	for _, id in ipairs(d.ids) do
+		deleteMessage(client, {id = id, channel_id = d.channel_id, guild_id = d.guild_id})
+	end
+end
+
+function events.MESSAGE_REACTION_ADD(d, client)
+	return client:emit('reactionAdd', Reaction(d, client))
+end
+
+function events.MESSAGE_REACTION_REMOVE(d, client)
+	return client:emit('reactionRemove', Reaction(d, client))
+end
+
+function events.MESSAGE_REACTION_REMOVE_ALL(d, client)
+	return client:emit('reactionRemoveAll', Reaction(d, client))
+end
+
+function events.MESSAGE_REACTION_REMOVE_EMOJI(d, client)
+	return client:emit('reactionRemoveEmoji', Reaction(d, client))
 end
 
 function events.INTERACTION_CREATE(d, client)
