@@ -32,6 +32,9 @@ local COMPONENTS_V2 = enums.messageFlag.isComponentsV2
 local ACTION_ROW = enums.messageComponentType.actionRow
 
 local IDENTIFY_DELAY = constants.IDENTIFY_DELAY
+local MEMBER_REQUEST_TIMEOUT = 10000
+local REQUEST_GUILD_MEMBERS = 8
+local REQUEST_SOUNDBOARD_SOUNDS = 31
 local PRIVILEGED = {guildMembers = true, guildPresences = true, messageContent = true}
 
 local defaultIntents = 0
@@ -73,6 +76,13 @@ function Client:__init(options)
 	self._messageIndex = 0
 	self._messageCacheSize = options.messageCacheSize
 	self._voice = {}
+	self._voiceStates = {}
+	self._presences = {}
+	self._scheduledEvents = {}
+	self._stageInstances = {}
+	self._soundboardSounds = {}
+	self._memberRequests = {}
+	self._nonce = 0
 end
 
 function Client:run(token)
@@ -183,11 +193,43 @@ function Client:_done(data, err)
 	return false, err
 end
 
-local function fetch(client, constructor, data, err)
-	if data then
-		return constructor(data, client)
+function Client:_object(constructor, data, err, extra)
+	if not data then
+		return nil, err
 	end
-	return nil, err
+	for k, v in pairs(extra or {}) do
+		if data[k] == nil then
+			data[k] = v
+		end
+	end
+	return constructor(data, self)
+end
+
+function Client:_list(constructor, data, err, extra)
+	if not data then
+		return nil, err
+	end
+	local objects = {}
+	for _, v in ipairs(data) do
+		table.insert(objects, self:_object(constructor, v, nil, extra))
+	end
+	return Iterable(objects, 'id')
+end
+
+function Client:_appId()
+	if self._applicationId then
+		return self._applicationId
+	end
+	local application, err = self._api:getMyApplication()
+	if not application then
+		return nil, err
+	end
+	self._applicationId = application.id
+	return application.id
+end
+
+function get:api()
+	return self._api
 end
 
 function get:user()
@@ -197,7 +239,7 @@ end
 function Client:getGuild(id)
 	local guild = self._guilds[id]
 	if guild then return guild end
-	return fetch(self, Guild, self._api:getGuild(id))
+	return self:_object(Guild, self._api:getGuild(id))
 end
 
 function Client:getGuilds()
@@ -211,13 +253,13 @@ end
 function Client:getChannel(id)
 	local group = self._channelGroups[id]
 	if group then return self._channels[group][id] end
-	return fetch(self, Channel, self._api:getChannel(id))
+	return self:_object(Channel, self._api:getChannel(id))
 end
 
 function Client:getUser(id)
 	local user = self._users[id]
 	if user then return user end
-	return fetch(self, User, self._api:getUser(id))
+	return self:_object(User, self._api:getUser(id))
 end
 
 function Client:getMessage(channelId, id)
@@ -230,10 +272,7 @@ function Client:getMember(guildId, userId)
 	local members = self._members[guildId]
 	local member = members and members[userId]
 	if member then return member end
-	local data, err = self._api:getGuildMember(guildId, userId)
-	if not data then return nil, err end
-	data.guild_id = guildId
-	return Member(data, self)
+	return self:_object(Member, self._api:getGuildMember(guildId, userId), nil, {guild_id = guildId})
 end
 
 function Client:_presence()
@@ -261,13 +300,8 @@ end
 
 function Client:setCommands(commands, guildId)
 	local api = self._api
-	local id = self._applicationId
-	if not id then
-		local application, err = api:getMyApplication()
-		if not application then return nil, err end
-		id = application.id
-		self._applicationId = id
-	end
+	local id, err = self:_appId()
+	if not id then return nil, err end
 	if guildId then
 		return api:bulkSetGuildApplicationCommands(id, guildId, commands)
 	end
@@ -290,6 +324,63 @@ function Client:_joinVoice(guildId, channelId)
 		self._voice[guildId] = voice
 	end
 	return voice:_join(channelId)
+end
+
+function Client:_requestMembers(guildId, options)
+	options = options or {}
+	local shard = self:_shardFor(guildId)
+	if not shard then
+		return nil, 'Client is not connected'
+	end
+	self._nonce = self._nonce + 1
+	local nonce = tostring(self._nonce)
+	self._memberRequests[nonce] = {thread = coroutine.running(), members = {}}
+	local sent = shard:_command(REQUEST_GUILD_MEMBERS, {
+		guild_id = guildId,
+		query = not options.userIds and (options.query or '') or nil,
+		limit = options.limit or 0,
+		presences = options.presences,
+		user_ids = options.userIds,
+		nonce = nonce,
+	})
+	if not sent then
+		self._memberRequests[nonce] = nil
+		return nil, 'Shard is not ready'
+	end
+	self:_extendRequest(nonce)
+	return coroutine.yield()
+end
+
+function Client:_extendRequest(nonce)
+	local request = self._memberRequests[nonce]
+	if request.timer then
+		helpers.clearTimer(request.timer)
+	end
+	request.timer = helpers.setTimeout(MEMBER_REQUEST_TIMEOUT, function()
+		return self:_finishRequest(nonce, nil, 'Member request timed out')
+	end)
+end
+
+function Client:_finishRequest(nonce, ...)
+	local request = self._memberRequests[nonce]
+	if not request then return end
+	self._memberRequests[nonce] = nil
+	helpers.clearTimer(request.timer)
+	return helpers.assertResume(request.thread, ...)
+end
+
+function Client:requestSoundboardSounds(guildIds)
+	local sent = {}
+	for _, id in ipairs(guildIds) do
+		local shard = self:_shardFor(id)
+		if shard then
+			sent[shard] = sent[shard] or {}
+			table.insert(sent[shard], id)
+		end
+	end
+	for shard, ids in pairs(sent) do
+		shard:_command(REQUEST_SOUNDBOARD_SOUNDS, {guild_ids = ids})
+	end
 end
 
 function Client:getVoiceConnection(guildId)

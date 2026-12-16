@@ -1,4 +1,5 @@
 local Container = require('./Container')
+local Iterable = require('../utils/Iterable')
 local class = require('../class')
 
 local Channel, get = class('Channel', Container)
@@ -19,6 +20,16 @@ end
 
 function Channel:getMessage(id)
 	return self._client:getMessage(self.id, id)
+end
+
+function Channel:getVoiceStates()
+	local states = {}
+	for _, state in pairs(self._client._voiceStates[self.guildId] or {}) do
+		if state.channelId == self.id then
+			table.insert(states, state)
+		end
+	end
+	return Iterable(states, 'id')
 end
 
 function Channel:join()

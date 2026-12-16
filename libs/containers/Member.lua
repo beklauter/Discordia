@@ -43,6 +43,16 @@ function Member:hasRole(id)
 	return false
 end
 
+function Member:getVoiceState()
+	local states = self._client._voiceStates[self.guildId]
+	return states and states[self.id]
+end
+
+function Member:getPresence()
+	local presences = self._client._presences[self.guildId]
+	return presences and presences[self.id]
+end
+
 function Member:getGuild()
 	return self._client:getGuild(self.guildId)
 end

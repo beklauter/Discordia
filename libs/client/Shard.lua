@@ -243,18 +243,22 @@ function Shard:_updatePresence()
 	end
 end
 
-function Shard:_updateVoice(guildId, channelId)
+function Shard:_command(op, d)
 	local conn = self._conn
 	if not conn or not conn.ready then
 		return false
 	end
-	self:_send(conn, VOICE_STATE_UPDATE, {
+	coroutine.wrap(self._send)(self, conn, op, d)
+	return true
+end
+
+function Shard:_updateVoice(guildId, channelId)
+	return self:_command(VOICE_STATE_UPDATE, {
 		guild_id = guildId,
 		channel_id = channelId or json.null,
 		self_mute = false,
 		self_deaf = false,
 	})
-	return true
 end
 
 return Shard
