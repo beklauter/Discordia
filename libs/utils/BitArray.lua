@@ -160,7 +160,7 @@ function BitArray:difference(other)
 	local a = checkDigits(self)
 	local b = checkDigits(other)
 	local c = Digits(2)
-	for i in ipairs(b) do
+	for i in ipairs(a) do
 		c[i] = b[i] == 0 and 1 or 0
 	end
 	c = a:bitop(c, 'AND')

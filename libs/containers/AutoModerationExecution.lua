@@ -8,7 +8,7 @@ Container.fields(get, {'guild_id', 'action', 'rule_id', 'rule_trigger_type', 'us
 
 function AutoModerationExecution:getRule()
 	local client = self._client
-	return client:_object(AutoModerationRule, client._api:getAutoModerationRule(self.guildId, self.ruleId))
+	return client:_object(AutoModerationRule, self.guildId, client._api:getAutoModerationRule(self.guildId, self.ruleId))
 end
 
 return AutoModerationExecution

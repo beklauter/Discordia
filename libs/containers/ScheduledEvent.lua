@@ -23,7 +23,7 @@ end
 
 function ScheduledEvent:edit(payload, reason)
 	local client = self._client
-	return client:_object(ScheduledEvent, client._api:updateGuildScheduledEvent(self.guildId, self.id, payload, reason))
+	return client:_object(ScheduledEvent, self.guildId, client._api:updateGuildScheduledEvent(self.guildId, self.id, payload, reason))
 end
 
 function ScheduledEvent:delete(reason)

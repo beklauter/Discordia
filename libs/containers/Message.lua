@@ -1,5 +1,6 @@
 local Container = require('./Container')
 local Member = require('./Member')
+local User = require('./User')
 local class = require('../class')
 
 local Message, get = class('Message', Container)
@@ -45,6 +46,38 @@ end
 
 function Message:delete(reason)
 	return self._client:_done(self._client._api:deleteMessage(self.channelId, self.id, reason))
+end
+
+function Message:pin(reason)
+	return self._client:_done(self._client._api:createPin(self.channelId, self.id, reason))
+end
+
+function Message:unpin(reason)
+	return self._client:_done(self._client._api:deletePin(self.channelId, self.id, reason))
+end
+
+function Message:crosspost()
+	return self._client:_message(self._client._api:crosspostMessage(self.channelId, self.id))
+end
+
+function Message:createThread(payload, reason)
+	local client = self._client
+	return client:_object(require('./Channel'), self.guildId, client._api:createThreadFromMessage(self.channelId, self.id, payload, reason))
+end
+
+function Message:endPoll()
+	return self._client:_message(self._client._api:pollExpire(self.channelId, self.id))
+end
+
+function Message:getPollVoters(answerId, query)
+	local client = self._client
+	local data, err = client._api:getAnswerVoters(self.channelId, self.id, answerId, query)
+	return client:_list(User, nil, data and data.users, err)
+end
+
+function Message:getReactionUsers(emoji, query)
+	local client = self._client
+	return client:_list(User, nil, client._api:listMessageReactionsByEmoji(self.channelId, self.id, emoji, query))
 end
 
 function Message:addReaction(emoji)

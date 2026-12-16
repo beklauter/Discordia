@@ -34,6 +34,11 @@ function get:emojiName()
 	return emoji.name
 end
 
+function Reaction:getUsers(query)
+	local client = self._client
+	return client:_list(require('./User'), nil, client._api:listMessageReactionsByEmoji(self.channelId, self.messageId, self.emojiName, query))
+end
+
 function Reaction:getMessage()
 	return self._client:getMessage(self.channelId, self.messageId)
 end

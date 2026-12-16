@@ -25,7 +25,7 @@ end
 
 function Sticker:edit(payload, reason)
 	local client = self._client
-	return client:_object(Sticker, client._api:updateGuildSticker(self.guildId, self.id, payload, reason))
+	return client:_object(Sticker, self.guildId, client._api:updateGuildSticker(self.guildId, self.id, payload, reason))
 end
 
 function Sticker:delete(reason)

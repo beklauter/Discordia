@@ -7,7 +7,7 @@ Container.fields(get, {'guild_id', 'name', 'creator_id', 'event_type', 'trigger_
 
 function AutoModerationRule:edit(payload, reason)
 	local client = self._client
-	return client:_object(AutoModerationRule, client._api:updateAutoModerationRule(self.guildId, self.id, payload, reason))
+	return client:_object(AutoModerationRule, self.guildId, client._api:updateAutoModerationRule(self.guildId, self.id, payload, reason))
 end
 
 function AutoModerationRule:delete(reason)

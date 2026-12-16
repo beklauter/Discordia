@@ -11,10 +11,15 @@ local API = require('./API')
 local Shard = require('./Shard')
 local events = require('./events')
 local Channel = require('../containers/Channel')
+local Emoji = require('../containers/Emoji')
+local Entitlement = require('../containers/Entitlement')
 local Guild = require('../containers/Guild')
+local Invite = require('../containers/Invite')
 local Member = require('../containers/Member')
 local Message = require('../containers/Message')
+local Sticker = require('../containers/Sticker')
 local User = require('../containers/User')
+local Webhook = require('../containers/Webhook')
 local VoiceConnection = require('../voice/VoiceConnection')
 local voiceLibs = require('../voice/libs')
 local Iterable = require('../utils/Iterable')
@@ -193,25 +198,23 @@ function Client:_done(data, err)
 	return false, err
 end
 
-function Client:_object(constructor, data, err, extra)
+function Client:_object(constructor, guildId, data, err)
 	if not data then
 		return nil, err
 	end
-	for k, v in pairs(extra or {}) do
-		if data[k] == nil then
-			data[k] = v
-		end
+	if data.guild_id == nil then
+		data.guild_id = guildId
 	end
 	return constructor(data, self)
 end
 
-function Client:_list(constructor, data, err, extra)
+function Client:_list(constructor, guildId, data, err)
 	if not data then
 		return nil, err
 	end
 	local objects = {}
 	for _, v in ipairs(data) do
-		table.insert(objects, self:_object(constructor, v, nil, extra))
+		table.insert(objects, self:_object(constructor, guildId, v))
 	end
 	return Iterable(objects, 'id')
 end
@@ -239,7 +242,7 @@ end
 function Client:getGuild(id)
 	local guild = self._guilds[id]
 	if guild then return guild end
-	return self:_object(Guild, self._api:getGuild(id))
+	return self:_object(Guild, nil, self._api:getGuild(id))
 end
 
 function Client:getGuilds()
@@ -253,13 +256,13 @@ end
 function Client:getChannel(id)
 	local group = self._channelGroups[id]
 	if group then return self._channels[group][id] end
-	return self:_object(Channel, self._api:getChannel(id))
+	return self:_object(Channel, nil, self._api:getChannel(id))
 end
 
 function Client:getUser(id)
 	local user = self._users[id]
 	if user then return user end
-	return self:_object(User, self._api:getUser(id))
+	return self:_object(User, nil, self._api:getUser(id))
 end
 
 function Client:getMessage(channelId, id)
@@ -272,7 +275,7 @@ function Client:getMember(guildId, userId)
 	local members = self._members[guildId]
 	local member = members and members[userId]
 	if member then return member end
-	return self:_object(Member, self._api:getGuildMember(guildId, userId), nil, {guild_id = guildId})
+	return self:_object(Member, guildId, self._api:getGuildMember(guildId, userId))
 end
 
 function Client:_presence()
@@ -324,6 +327,51 @@ function Client:_joinVoice(guildId, channelId)
 		self._voice[guildId] = voice
 	end
 	return voice:_join(channelId)
+end
+
+function Client:editProfile(payload)
+	return self:_object(User, nil, self._api:updateMyUser(payload))
+end
+
+function Client:getInvite(code, query)
+	return self:_object(Invite, nil, self._api:inviteResolve(code, query))
+end
+
+function Client:getWebhook(id, token)
+	if token then
+		return self:_object(Webhook, nil, self._api:getWebhookByToken(id, token))
+	end
+	return self:_object(Webhook, nil, self._api:getWebhook(id))
+end
+
+function Client:getSticker(id)
+	return self:_object(Sticker, nil, self._api:getSticker(id))
+end
+
+function Client:getEntitlements(query)
+	local id, err = self:_appId()
+	if not id then
+		return nil, err
+	end
+	return self:_list(Entitlement, nil, self._api:getEntitlements(id, query))
+end
+
+function Client:getApplicationEmojis()
+	local id, err = self:_appId()
+	if not id then
+		return nil, err
+	end
+	local data
+	data, err = self._api:listApplicationEmojis(id)
+	return self:_list(Emoji, nil, data and data.items, err)
+end
+
+function Client:createApplicationEmoji(payload)
+	local id, err = self:_appId()
+	if not id then
+		return nil, err
+	end
+	return self:_object(Emoji, nil, self._api:createApplicationEmoji(id, payload))
 end
 
 function Client:_requestMembers(guildId, options)

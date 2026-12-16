@@ -9,6 +9,7 @@ return {
 	Emitter = require('./libs/utils/Emitter'),
 	Logger = require('./libs/utils/Logger'),
 	Mutex = require('./libs/utils/Mutex'),
+	Permissions = require('./libs/utils/Permissions'),
 	Stopwatch = require('./libs/utils/Stopwatch'),
 	Time = require('./libs/utils/Time'),
 }

@@ -28,11 +28,11 @@ end
 function Emoji:edit(payload, reason)
 	local client, api = self._client, self._client._api
 	if self.guildId then
-		return client:_object(Emoji, api:updateGuildEmoji(self.guildId, self.id, payload, reason), {guild_id = self.guildId})
+		return client:_object(Emoji, self.guildId, api:updateGuildEmoji(self.guildId, self.id, payload, reason))
 	end
 	local id, err = client:_appId()
 	if not id then return nil, err end
-	return client:_object(Emoji, api:updateApplicationEmoji(id, self.id, payload, reason))
+	return client:_object(Emoji, nil, api:updateApplicationEmoji(id, self.id, payload, reason))
 end
 
 function Emoji:delete(reason)

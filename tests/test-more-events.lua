@@ -64,10 +64,10 @@ end
 coroutine.wrap(function()
 
 	assertEqual(client.api, client._api)
-	local object = client:_object(Guild, {id = '5', name = 'x'}, nil, {name = 'y', description = 'z'})
-	assertEqual(object.name, 'x')
-	assertEqual(object.description, 'z')
-	assertEqual(select(2, client:_object(Guild, nil, 'failed')), 'failed')
+	local Channel = require('../libs/containers/Channel')
+	assertEqual(client:_object(Channel, '1', {id = '5', guild_id = '2'}).guildId, '2')
+	assertEqual(client:_object(Channel, '1', {id = '5'}).guildId, '1')
+	assertEqual(select(2, client:_object(Channel, '1', nil, 'failed')), 'failed')
 
 	dispatch('GUILD_CREATE', {
 		id = '1', name = 'G',

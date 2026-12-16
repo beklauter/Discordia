@@ -86,6 +86,12 @@ Voice needs three native libraries next to your bot or on the library path:
   - voice states, presences, scheduled events, stage instances and soundboard sounds are cached from gateway events
   - `guild:requestMembers` loads members over the gateway, `client.api` calls any REST endpoint directly
   - every gateway event of the Discord API is handled, including bans, invites, typing, pins, threads, polls, auto moderation, audit log entries, entitlements and subscriptions
+- [x] Methods on objects, so most bots never need `client.api`
+  - guilds: `edit`, `leave`, create channels, roles, emojis, stickers, scheduled events, soundboard sounds and auto moderation rules; bans, invites, webhooks, audit logs, integrations, member search, active threads, prune
+  - channels: `edit`, `getMessages`, `getPinnedMessages`, `bulkDelete`, `broadcastTyping`, invites, webhooks, threads, permission overwrites, `follow`, `setVoiceStatus`, `sendSoundboardSound`
+  - messages: `pin`, `unpin`, `crosspost`, `createThread`, `endPoll`, `getPollVoters`, `getReactionUsers`
+  - members: `edit`, `setNickname`, `timeout`, `removeTimeout`, `setVoiceChannel`, `setMute`, `setDeaf`
+  - `member:getPermissions(channel)` computes permissions from roles, channel overwrites, thread parents and timeouts, `Permissions` works with all 52 flags
 - [x] Interactions and components, built in, no extra library
   - `interactionCreate` for slash and context menu commands, buttons, select menus, modals and autocomplete
   - `options` and `subcommand` for slash commands, `values` for select menus, `fields` for modals

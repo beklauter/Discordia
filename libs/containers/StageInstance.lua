@@ -7,7 +7,7 @@ Container.fields(get, {'guild_id', 'channel_id', 'topic', 'privacy_level', 'guil
 
 function StageInstance:edit(payload, reason)
 	local client = self._client
-	return client:_object(StageInstance, client._api:updateStageInstance(self.channelId, payload, reason))
+	return client:_object(StageInstance, self.guildId, client._api:updateStageInstance(self.channelId, payload, reason))
 end
 
 function StageInstance:delete(reason)

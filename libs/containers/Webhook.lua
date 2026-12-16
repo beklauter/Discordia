@@ -28,7 +28,7 @@ end
 
 function Webhook:edit(payload, reason)
 	local client = self._client
-	return client:_object(Webhook, client._api:updateWebhook(self.id, payload, reason))
+	return client:_object(Webhook, nil, client._api:updateWebhook(self.id, payload, reason))
 end
 
 function Webhook:delete(reason)

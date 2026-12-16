@@ -27,7 +27,7 @@ end
 
 function SoundboardSound:edit(payload, reason)
 	local client = self._client
-	return client:_object(SoundboardSound, client._api:updateGuildSoundboardSound(self.guildId, self.id, payload, reason))
+	return client:_object(SoundboardSound, self.guildId, client._api:updateGuildSoundboardSound(self.guildId, self.id, payload, reason))
 end
 
 function SoundboardSound:delete(reason)
