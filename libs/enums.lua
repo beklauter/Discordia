@@ -212,7 +212,7 @@ enum "applicationCommandType" {
 	primaryEntryPoint = 4, -- A command that represents the primary way to use an application (e.g. launching an Activity)
 }
 
-enum "applicationEventWebhooksStatu" {
+enum "applicationEventWebhooksStatus" {
 	disabled = 1, -- Webhook events are disabled by developer
 	enabled = 2, -- Webhook events are enabled by developer
 	disabledByDiscord = 3, -- Webhook events are disabled by Discord, usually due to inactivity
@@ -251,6 +251,7 @@ enum "auditLogActionType" {
 	channelOverwriteCreate = 13,
 	channelOverwriteUpdate = 14,
 	channelOverwriteDelete = 15,
+	channelPositionUpdate = 16, -- Channels were reordered
 	memberKick = 20,
 	memberPrune = 21,
 	memberBanAdd = 22,
@@ -263,6 +264,7 @@ enum "auditLogActionType" {
 	roleCreate = 30,
 	roleUpdate = 31,
 	roleDelete = 32,
+	rolePositionUpdate = 33, -- Roles were reordered
 	inviteCreate = 40,
 	inviteUpdate = 41,
 	inviteDelete = 42,
@@ -357,43 +359,6 @@ enum "automodTriggerType" {
 	userProfile = 6, -- Check if user profile fields contains words from a list of keywords or matches regex
 }
 
-enum "availableLocalesEnum" {
-	ar = "ar", -- The ar locale
-	bg = "bg", -- The bg locale
-	cs = "cs", -- The cs locale
-	da = "da", -- The da locale
-	de = "de", -- The de locale
-	el = "el", -- The el locale
-	["en-gb"] = "en-GB", -- The en-GB locale
-	["en-us"] = "en-US", -- The en-US locale
-	["es-419"] = "es-419", -- The es-419 locale
-	["es-es"] = "es-ES", -- The es-ES locale
-	fi = "fi", -- The fi locale
-	fr = "fr", -- The fr locale
-	he = "he", -- The he locale
-	hi = "hi", -- The hi locale
-	hr = "hr", -- The hr locale
-	hu = "hu", -- The hu locale
-	id = "id", -- The id locale
-	it = "it", -- The it locale
-	ja = "ja", -- The ja locale
-	ko = "ko", -- The ko locale
-	lt = "lt", -- The lt locale
-	nl = "nl", -- The nl locale
-	no = "no", -- The no locale
-	pl = "pl", -- The pl locale
-	["pt-br"] = "pt-BR", -- The pt-BR locale
-	ro = "ro", -- The ro locale
-	ru = "ru", -- The ru locale
-	["sv-se"] = "sv-SE", -- The sv-SE locale
-	th = "th", -- The th locale
-	tr = "tr", -- The tr locale
-	uk = "uk", -- The uk locale
-	vi = "vi", -- The vi locale
-	["zh-cn"] = "zh-CN", -- The zh-CN locale
-	["zh-tw"] = "zh-TW", -- The zh-TW locale
-}
-
 enum "buttonStyleType" {
 	primary = 1,
 	secondary = 2,
@@ -432,6 +397,7 @@ enum "connectedAccountProvider" {
 	facebook = "facebook",
 	github = "github",
 	instagram = "instagram",
+	letterboxd = "letterboxd",
 	mastodon = "mastodon",
 	leagueOfLegends = "leagueoflegends",
 	paypal = "paypal",
@@ -500,7 +466,7 @@ enum "guildFeature" {
 	applicationCommandPermissionsV2 = "APPLICATION_COMMAND_PERMISSIONS_V2", -- guild is using the old permissions configuration behavior
 	autoModeration = "AUTO_MODERATION", -- guild has set up auto moderation rules
 	banner = "BANNER", -- guild has access to set a guild banner image
-	community = "COMMUNITY", -- guild can enable welcome screen, Membership Screening, stage channels and discovery, and             receives community updates
+	community = "COMMUNITY", -- guild can enable welcome screen, Membership Screening, stage channels and discovery, and receives community updates
 	creatorMonetizableProvisional = "CREATOR_MONETIZABLE_PROVISIONAL", -- guild has enabled monetization
 	creatorStorePage = "CREATOR_STORE_PAGE", -- guild has enabled the role subscription promo page
 	developerSupportServer = "DEVELOPER_SUPPORT_SERVER", -- guild has been set as a support server on the App Directory
@@ -526,7 +492,7 @@ enum "guildFeature" {
 	officialGameGuild = "OFFICIAL_GAME_GUILD", -- guild is an official guild for one or more games
 }
 
-enum "guildJoinRequestApplicationStatu" {
+enum "guildJoinRequestApplicationStatus" {
 	started = "STARTED", -- Applicant started but not yet submitted join request
 	submitted = "SUBMITTED", -- Applicant submitted join request that is awaiting review
 	rejected = "REJECTED", -- Join request rejected
@@ -568,7 +534,7 @@ enum "guildScheduledEventPrivacyLevel" {
 	guildOnly = 2, -- the scheduled event is only accessible to guild members
 }
 
-enum "guildScheduledEventStatuse" {
+enum "guildScheduledEventStatus" {
 	scheduled = 1,
 	active = 2,
 	completed = 3,
@@ -660,6 +626,43 @@ enum "inviteType" {
 	friend = 2,
 }
 
+enum "locale" {
+	ar = "ar", -- The ar locale
+	bg = "bg", -- The bg locale
+	cs = "cs", -- The cs locale
+	da = "da", -- The da locale
+	de = "de", -- The de locale
+	el = "el", -- The el locale
+	enGb = "en-GB", -- The en-GB locale
+	enUs = "en-US", -- The en-US locale
+	es419 = "es-419", -- The es-419 locale
+	esEs = "es-ES", -- The es-ES locale
+	fi = "fi", -- The fi locale
+	fr = "fr", -- The fr locale
+	he = "he", -- The he locale
+	hi = "hi", -- The hi locale
+	hr = "hr", -- The hr locale
+	hu = "hu", -- The hu locale
+	id = "id", -- The id locale
+	it = "it", -- The it locale
+	ja = "ja", -- The ja locale
+	ko = "ko", -- The ko locale
+	lt = "lt", -- The lt locale
+	nl = "nl", -- The nl locale
+	no = "no", -- The no locale
+	pl = "pl", -- The pl locale
+	ptBr = "pt-BR", -- The pt-BR locale
+	ro = "ro", -- The ro locale
+	ru = "ru", -- The ru locale
+	svSe = "sv-SE", -- The sv-SE locale
+	th = "th", -- The th locale
+	tr = "tr", -- The tr locale
+	uk = "uk", -- The uk locale
+	vi = "vi", -- The vi locale
+	zhCn = "zh-CN", -- The zh-CN locale
+	zhTw = "zh-TW", -- The zh-TW locale
+}
+
 enum "messageComponentSeparatorSpacingSize" {
 	small = 1, -- Small spacing
 	large = 2, -- Large spacing
@@ -701,43 +704,43 @@ enum "messageShareCustomUserThemeBaseTheme" {
 }
 
 enum "messageType" {
-	default = 0,
-	recipientAdd = 1,
-	recipientRemove = 2,
-	call = 3,
-	channelNameChange = 4,
-	channelIconChange = 5,
-	channelPinnedMessage = 6,
-	userJoin = 7,
-	guildBoost = 8,
-	guildBoostTier1 = 9,
-	guildBoostTier2 = 10,
-	guildBoostTier3 = 11,
-	channelFollowAdd = 12,
-	guildDiscoveryDisqualified = 14,
-	guildDiscoveryRequalified = 15,
-	guildDiscoveryGracePeriodInitialWarning = 16,
-	guildDiscoveryGracePeriodFinalWarning = 17,
-	threadCreated = 18,
-	reply = 19,
-	chatInputCommand = 20,
-	threadStarterMessage = 21,
-	guildInviteReminder = 22,
-	contextMenuCommand = 23,
-	autoModerationAction = 24,
-	roleSubscriptionPurchase = 25,
-	interactionPremiumUpsell = 26,
-	stageStart = 27,
-	stageEnd = 28,
-	stageSpeaker = 29,
-	stageTopic = 31,
-	guildApplicationPremiumSubscription = 32,
-	guildIncidentAlertModeEnabled = 36,
-	guildIncidentAlertModeDisabled = 37,
-	guildIncidentReportRaid = 38,
-	guildIncidentReportFalseAlarm = 39,
-	pollResult = 46,
-	hdStreamingUpgraded = 55,
+	default = 0, -- 
+	recipientAdd = 1, -- 
+	recipientRemove = 2, -- 
+	call = 3, -- 
+	channelNameChange = 4, -- 
+	channelIconChange = 5, -- 
+	channelPinnedMessage = 6, -- 
+	userJoin = 7, -- 
+	guildBoost = 8, -- 
+	guildBoostTier1 = 9, -- 
+	guildBoostTier2 = 10, -- 
+	guildBoostTier3 = 11, -- 
+	channelFollowAdd = 12, -- 
+	guildDiscoveryDisqualified = 14, -- 
+	guildDiscoveryRequalified = 15, -- 
+	guildDiscoveryGracePeriodInitialWarning = 16, -- 
+	guildDiscoveryGracePeriodFinalWarning = 17, -- 
+	threadCreated = 18, -- 
+	reply = 19, -- 
+	chatInputCommand = 20, -- 
+	threadStarterMessage = 21, -- 
+	guildInviteReminder = 22, -- 
+	contextMenuCommand = 23, -- 
+	autoModerationAction = 24, -- 
+	roleSubscriptionPurchase = 25, -- 
+	interactionPremiumUpsell = 26, -- 
+	stageStart = 27, -- 
+	stageEnd = 28, -- 
+	stageSpeaker = 29, -- 
+	stageTopic = 31, -- 
+	guildApplicationPremiumSubscription = 32, -- 
+	guildIncidentAlertModeEnabled = 36, -- 
+	guildIncidentAlertModeDisabled = 37, -- 
+	guildIncidentReportRaid = 38, -- 
+	guildIncidentReportFalseAlarm = 39, -- 
+	pollResult = 46, -- 
+	hdStreamingUpgraded = 55, -- 
 }
 
 enum "metadataItemType" {
@@ -771,7 +774,7 @@ enum "newMemberActionType" {
 	talk = 1,
 }
 
-enum "oAuth2Scope" {
+enum "oauth2Scope" {
 	identify = "identify", -- allows /users/@me without email
 	email = "email", -- enables /users/@me to return an email
 	connections = "connections", -- allows /users/@me/connections to return linked third-party accounts
@@ -872,18 +875,18 @@ enum "recurrenceRuleWeekday" {
 	sunday = 6,
 }
 
-enum "sKUIneligibilityReason" {
-	other = 0, -- Other / catch-all
-	ownsSkuOrBundleComponent = 1, -- User already owns this SKU or one of its components
-	platformRestriction = 2, -- User account is not on an eligible platform
-}
-
 enum "searchableEmbedType" {
 	image = "image",
 	video = "video",
 	gifv = "gif",
 	sound = "sound",
 	article = "article",
+}
+
+enum "skuIneligibilityReason" {
+	other = 0, -- Other / catch-all
+	ownsSkuOrBundleComponent = 1, -- User already owns this SKU or one of its components
+	platformRestriction = 2, -- User account is not on an eligible platform
 }
 
 enum "snowflakeSelectDefaultValueType" {

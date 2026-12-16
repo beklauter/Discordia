@@ -34,5 +34,6 @@ return {
 	author = 'SinisterRectus',
 	files = {
 		"!test*",
+		"!tools*",
 	},
 }

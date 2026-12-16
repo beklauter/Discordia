@@ -7,6 +7,7 @@ require('./test-iterable')
 require('./test-mutex')
 require('./test-logger')
 require('./test-time')
+require('./test-api')
 
 require('./test-clock') -- Clock depends on Emitter
 require('./test-date') -- Date depends on Time
